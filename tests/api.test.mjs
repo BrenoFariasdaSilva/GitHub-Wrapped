@@ -106,3 +106,32 @@ test('activity respects opt-in, filters dates and persists', () => { const dir =
 finally {
     rmSync(dir, { recursive: true, force: true });
 } });
+test('activity groups period counts and normalizes untrusted dimensions', () => {
+    let time = now.getTime();
+    const activity = createActivity({ clock: () => time });
+    activity.record({ login: 'alice', year: 2026, publicFeed: true, device: 'Mobile', source: 'Shared link', country: 'BR' });
+    time += 2 * 86400000;
+    activity.record({ login: 'bad login', year: 2026, publicFeed: true, device: 'Tablet', source: 'Forged', country: 'BRA' });
+    const daily = activity.snapshot('1d');
+    assert.equal(daily.count, 1);
+    assert.deepEqual(daily.devices, [{ name: 'Unknown', count: 1 }]);
+    assert.deepEqual(daily.sources, [{ name: 'Direct', count: 1 }]);
+    assert.deepEqual(daily.countries, [{ name: 'Unknown', count: 1 }]);
+    assert.equal(daily.recent.length, 1);
+    assert.equal(daily.recent[0].login, 'alice');
+    const weekly = activity.snapshot('7d');
+    assert.equal(weekly.count, 2);
+    assert.deepEqual(weekly.countries, [{ name: 'BR', count: 1 }, { name: 'Unknown', count: 1 }]);
+    assert.equal(weekly.active, 1);
+});
+test('activity caps retained events and prunes after thirty days', () => {
+    let time = now.getTime();
+    const activity = createActivity({ clock: () => time });
+    for (let i = 0; i < 20005; i++) activity.record({ year: 2026, publicFeed: false });
+    assert.equal(activity.snapshot('30d').count, 20000);
+    assert.equal(activity.snapshot().total, 20005);
+    time += 31 * 86400000;
+    const expired = activity.snapshot('30d');
+    assert.equal(expired.count, 0);
+    assert.equal(expired.total, 20005);
+});
