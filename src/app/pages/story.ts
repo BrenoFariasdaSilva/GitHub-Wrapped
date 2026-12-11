@@ -3,9 +3,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription, combineLatest } from 'rxjs';
 import { Api, errorText, Config } from '../core/api';
 import { parseYear } from '../core/navigation';
+import { HeatmapComponent, BarsComponent } from '../shared/heatmap';
+import { CardsComponent } from '../shared/cards';
 import { fmt, demoStats, validLogin } from '../../../shared/stats.mjs';
 import type { Stats } from '../../../shared/stats.mjs';
-@Component({ selector: 'gw-story', standalone: true, imports: [RouterLink], templateUrl: './story.html' })
+@Component({ selector: 'gw-story', standalone: true, imports: [RouterLink, HeatmapComponent, BarsComponent, CardsComponent], templateUrl: './story.html' })
 export class StoryPage implements OnInit, OnDestroy {
     private api = inject(Api);
     private route = inject(ActivatedRoute);
