@@ -55,7 +55,7 @@ export function cardSvg(s, style = 'bento', theme = 'festival', size = 'story') 
     else if (style === 'headline') {
         const hero = Math.min(available * .45, 290);
         text(p, y + 22, 'THIS YEAR I SHIPPED', 13, t.muted, 700);
-        text(p, y + hero * .68, fmt(s.total), Math.min(105, hero * .55), t.accent, 900);
+        text(p, y + hero * .68, fmt(s.total), Math.min(105, hero * .55, inner / (Math.max(1, fmt(s.total).length) * .59)), t.accent, 900);
         text(p, y + hero - 8, 'GitHub contributions', Math.min(30, hero * .22), t.fg, 800);
         const top = y + hero + 10, row = (bottom - top - 16) / 3;
         const v = [['Longest streak', `${s.longestStreak} days`], ['Stars', compact(s.stars)], ['Best month', s.bestMonth.name], ['Best day', s.bestDay.name], ['Top language', s.languages[0]?.name ?? '—'], ['Power level', s.power]];
@@ -97,7 +97,7 @@ export function cardSvg(s, style = 'bento', theme = 'festival', size = 'story') 
         const hero = Math.min(available * .30, 220);
         rect(p, y, inner, hero, t.accent, 16);
         text(p + 17, y + 22, 'GITHUB CONTRIBUTIONS', 12, t.bg, 700);
-        text(p + 17, y + hero - 16, fmt(s.total), Math.min(86, hero * .59), t.bg, 900);
+        text(p + 17, y + hero - 16, fmt(s.total), Math.min(86, hero * .59, (inner - 34) / (Math.max(1, fmt(s.total).length) * .59)), t.bg, 900);
         const top = y + hero + 8;
         const rows = tall ? 4 : 3, row = (bottom - top - (rows - 1) * 8) / rows;
         const v = [['Streak', `${s.longestStreak} days`], ['Stars', compact(s.stars)], ['Best month', s.bestMonth.name], ['Best day', s.bestDay.name], ['Top language', s.languages[0]?.name ?? '—'], ['Power level', s.power]];
