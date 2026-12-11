@@ -1,6 +1,6 @@
 <div align="center">
   
-# [GitHub-Wrapped.](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped) <img src="https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/blob/d4173c3b2249a77b6b1a223b86e801ea2042eddc/.assets/Icons/GitHub%20Colored%20Icon.svg"  width="3%" height="3%">
+# [GitHub-Wrapped](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped)
 
 </div>
 
@@ -8,7 +8,7 @@
   
 ---
 
-Project-Description.
+An interactive GitHub Year in Review built with Angular, featuring personalized developer statistics, contribution heatmaps, animated stories, customizable shareable cards, profile comparisons, and local activity dashboards.
   
 ---
 
@@ -25,185 +25,48 @@ Project-Description.
 ![GitHub Stars](https://img.shields.io/github/stars/BrenoFariasdaSilva/GitHub-Wrapped)
 ![GitHub Contributors](https://img.shields.io/github/contributors/BrenoFariasdaSilva/GitHub-Wrapped)
 ![GitHub Created At](https://img.shields.io/github/created-at/BrenoFariasdaSilva/GitHub-Wrapped)
-![wakatime](https://wakatime.com/badge/github/BrenoFariasdaSilva/GitHub-Wrapped.svg)
 [![Open Issues](https://img.shields.io/github/issues/BrenoFariasdaSilva/GitHub-Wrapped)](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/issues)
 [![Closed Issues](https://img.shields.io/github/issues-closed/BrenoFariasdaSilva/GitHub-Wrapped)](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/issues?q=is%3Aissue+is%3Aclosed)
 [![Open Pull Requests](https://img.shields.io/github/issues-pr/BrenoFariasdaSilva/GitHub-Wrapped)](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/pulls)
 [![Closed Pull Requests](https://img.shields.io/github/issues-pr-closed/BrenoFariasdaSilva/GitHub-Wrapped)](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/pulls?q=is%3Apr+is%3Aclosed)
 [![Monthly Commits](https://img.shields.io/github/commit-activity/m/BrenoFariasdaSilva/GitHub-Wrapped/main)](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/commits)
 [![Merged PRs](https://img.shields.io/github/issues-search/BrenoFariasdaSilva/GitHub-Wrapped?query=is%3Apr%20is%3Amerged&label=merged%20PRs&color=blue)](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/pulls?q=is%3Apr+is%3Amerged)
-![Purpose](https://img.shields.io/badge/Purpose-Repository%20Template-6f42c1)
+![Purpose](https://img.shields.io/badge/Purpose-GitHub%20Year%20in%20Review-6f42c1)
 ![Workflow](https://img.shields.io/badge/Workflow-Conventional%20Commits-227c4a)
-![Repobeats Statistics](https://repobeats.axiom.co/api/embed/99e6a2b22a10761a0a76c4341de8018a42f0206e.svg)
+
+![Angular](https://img.shields.io/badge/Angular-20.3-DD0031?logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22.12%2B-339933?logo=nodedotjs&logoColor=white)
+![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-Browser%20Tests-2EAD33)
+![wakatime](https://wakatime.com/badge/github/BrenoFariasdaSilva/GitHub-Wrapped.svg)
 
 </div>
 
 ## Table of Contents
-- [GitHub-Wrapped. ](#github-wrapped-)
+- [GitHub-Wrapped](#github-wrapped)
   - [Table of Contents](#table-of-contents)
   - [Introduction](#introduction)
+  - [Features](#features)
   - [Requirements](#requirements)
   - [Setup](#setup)
     - [Clone the repository](#clone-the-repository)
-  - [Installation:](#installation)
-  - [Run Programing Language Code:](#run-programing-language-code)
+  - [Installation](#installation)
     - [Dependencies](#dependencies)
-    - [Dataset - Optional](#dataset---optional)
+    - [Real GitHub Data](#real-github-data)
   - [Usage](#usage)
-  - [Results - Optional](#results---optional)
+    - [Run the Application](#run-the-application)
+    - [Commands](#commands)
+    - [Docker](#docker)
+  - [Architecture](#architecture)
+    - [Routes](#routes)
+    - [API](#api)
+  - [Data Semantics and Limitations](#data-semantics-and-limitations)
+  - [Results and Validation](#results-and-validation)
   - [How to Cite?](#how-to-cite)
   - [Contributing](#contributing)
   - [Collaborators](#collaborators)
+  - [Attribution](#attribution)
   - [License](#license)
     - [Apache License 2.0](#apache-license-20)
-
-## Introduction
-
-Detailed project description.
-
-## Requirements
-
-Bullet points of the requirements.
-
-## Setup
-
-### Clone the repository
-
-1. Clone the repository with the following command:
-
-   ```bash
-   git clone https://github.com/BrenoFariasdaSilva/GitHub-Wrapped.git
-   cd GitHub-Wrapped
-   ```
-
-## Installation:
-
-* Programing Language:
-
-  * Manually:
-      ```bash
-      # Programing Language:
-      sudo apt install program-language -y
-      ```
-
-  * Using Makefile:
-      ```bash
-      make install
-      ```
-
-  * Using ShellScript:
-      ```bash
-      chmod +x install.sh
-      sudo ./install.sh
-      ```  
-
-## Run Programing Language Code:
-
-```bash
-# Command here 
-```
-
-### Dependencies
-
-1. Install the project dependencies with the following command:
-
-   ```bash
-   make dependencies
-   ```
-
-### Dataset - Optional
-
-1. Download the dataset from [WEBSITE-HERE]() and place it in this project directory `(/GitHub-Wrapped)` and run the following command:
-
-   ```bash
-   make dataset
-   ```
-
-## Usage
-
-In order to run the project, run the following command:
-
-```bash
-make run
-```
-
-## Results - Optional
-
-Discuss the results obtained in the project.
-
-## How to Cite?
-
-If you use the GitHub-Wrapped in your research, please cite it using the following BibTeX entry:
-
-```
-@misc{softwareGitHub-Wrapped:2024,
-  title = {GitHub-Wrapped: Project-Description},
-  author = {Breno Farias da Silva},
-  year = {2026},
-  howpublished = {https://github.com/BrenoFariasdaSilva/GitHub-Wrapped},
-  note = {Accessed on December 11, 2026}
-}
-```
-
-Additionally, a `main.bib` file is available in the root directory of this repository, in which contains the BibTeX entry for this project.
-
-If you find this repository valuable, please don't forget to give it a ⭐ to show your support! Contributions are highly encouraged, whether by creating issues for feedback or submitting pull requests (PRs) to improve the project. For details on how to contribute, please refer to the [Contributing](#contributing) section below.
-
-Thank you for your support and for recognizing the contribution of this tool to your work!
-
-## Contributing
-
-Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
-
-Please follow the guidelines below or read [CONTRIBUTING.md](CONTRIBUTING.md) for detailed instructions.
-
-1. **Set Up Your Environment:** Follow the [Setup](#setup) instructions.
-
-2. **Make Your Changes:**
-   - **Create a Branch:** `git checkout -b feature/YourFeatureName`
-   - **Implement and Test:** Ensure your changes work correctly.
-   - **Commit Your Changes:** Follow the [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) specification:
-
-     ```text
-     <type>[optional scope][!]: <description>
-     ```
-
-     Examples:
-     - Features: `git commit -m "feat(calculator): add daily usage estimates"`
-     - Bug fixes: `git commit -m "fix(storage): prevent duplicate device IDs"`
-     - Documentation: `git commit -m "docs(readme): update installation instructions"`
-     - Refactoring: `git commit -m "refactor(charts): simplify chart generation"`
-     - Tests: `git commit -m "test(calculations): add standby consumption tests"`
-
-     Use `!` or a `BREAKING CHANGE:` footer to indicate breaking changes. See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete rules.
-
-3. **Submit Your Contribution:**
-   - Push your branch: `git push origin feature/YourFeatureName`
-   - Open a pull request describing your changes and relevant tests.
-
-4. **Stay Engaged:** Respond to review feedback and make any necessary adjustments.
-
-5. **Celebrate:** Once your pull request is merged, your contribution becomes part of the project!
-
-## Collaborators
-
-We thank the following people who contributed to this project:
-
-<table>
-  <tr>
-    <td align="center">
-      <a href="#" title="defina o titulo do link">
-        <img src="https://github.com/BrenoFariasdaSilva.png" width="100px;" alt="My Profile Picture"/><br>
-        <sub>
-          <b>Breno Farias da Silva</b>
-        </sub>
-      </a>
-    </td>
-  </tr>
-</table>
-
-## License
-
-### Apache License 2.0
-
-This project is licensed under the [Apache License 2.0](LICENSE). This license permits use, modification, distribution, and sublicense of the code for both private and commercial purposes, provided that the original copyright notice and a disclaimer of warranty are included in all copies or substantial portions of the software. It also requires a clear attribution back to the original author(s) of the repository. For more details, see the [LICENSE](LICENSE) file in this repository.
