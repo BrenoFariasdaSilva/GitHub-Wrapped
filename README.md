@@ -298,3 +298,9 @@ We thank the following people who contributed to this project:
 ## Attribution
 
 Reference and inspiration: [GitHub Wrapped](https://git-wrapped.com/). GitHub is a trademark of its respective owner. Geographic outlines use Natural Earth low-resolution public-domain data ([naturalearthdata.com](https://www.naturalearthdata.com/about/terms-of-use/)), simplified and converted to local JSON. No original frontend code or proprietary artwork was incorporated.
+
+## License
+
+### Apache License 2.0
+
+The repository template specifies the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) as the intended license for this project. The supplied application archive does not yet contain a `LICENSE` file. Before publishing, add the chosen license text to the repository and confirm that all third-party notices and attribution requirements are satisfied. The intended license does not apply to third-party trademarks or independently licensed assets.
