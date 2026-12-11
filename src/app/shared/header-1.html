@@ -1,0 +1,11 @@
+<footer class="footer shell">
+<a class="brand" routerLink="/">
+<span class="brand-mark">⌘</span> GitHub Wrapped</a>
+<p>Independent project · Not affiliated with GitHub.<br>Built from public contribution data.</p>
+<nav>
+<a routerLink="/guide">Methodology</a>
+<a routerLink="/sponsor">Sponsor</a>
+<a [routerLink]="['/',year()-1]">{{year()-1}} edition</a>
+</nav>
+<small>© {{year()}} Git Wrapped · Angular edition</small>
+</footer>

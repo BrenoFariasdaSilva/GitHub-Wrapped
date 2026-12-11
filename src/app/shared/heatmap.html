@@ -1,0 +1,18 @@
+<div class="heatmap" role="img" [attr.aria-label]="description()">
+<div class="heat-cells" [style.grid-template-columns]="'repeat('+columns()+', 1fr)'">@for(cell of cells();track $index){@if(cell) {
+<span class="heat-cell" [attr.title]="cell.date+': '+cell.count+' contributions'" [style.opacity]="cell.count ? .28+.72*level(cell.count) : .1">
+</span>}
+@else{<span>
+</span>}}</div>
+</div>
+<div class="heat-legend">
+<span>{{label()}}</span>
+<span>Less <i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i> More</span>
+</div>

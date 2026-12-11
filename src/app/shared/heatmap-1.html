@@ -1,0 +1,9 @@
+<div class="bar-chart" role="img" [attr.aria-label]="description()">@for(item of items();track item.name) {
+<div class="bar-col" [class.peak]="item.name===peak()">
+<span class="bar-value">{{item.count}}</span>
+<div class="bar-track">
+<span [style.height.%]="item.count/max()*100" [attr.title]="item.name+': '+item.count">
+</span>
+</div>
+<small>{{item.name.slice(0,3)}}</small>
+</div>}</div>

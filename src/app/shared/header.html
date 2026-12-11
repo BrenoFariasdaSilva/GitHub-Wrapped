@@ -1,0 +1,13 @@
+<header class="header shell">
+<a routerLink="/" class="brand" aria-label="Git Wrapped home">
+<span class="brand-mark" aria-hidden="true">⌘</span>
+<span>GitHub Wrapped <b>{{year()}}</b>
+</span>
+</a>
+<nav aria-label="Main navigation">
+<a routerLink="/guide">How it works</a>
+<a routerLink="/sponsor">Sponsor <span aria-hidden="true">↗</span>
+</a>
+<a class="pill" [routerLink]="['/',year()-1]">{{year()-1}}</a>
+</nav>
+</header>
