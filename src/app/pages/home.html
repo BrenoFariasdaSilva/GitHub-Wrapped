@@ -1,5 +1,19 @@
+<gw-header [year]="year()" />
 <main id="main-content" class="shell home">
-  <p class="eyebrow">{{ year }} edition</p>
-  <h1>Your year in code.</h1>
-  <p>Explore your GitHub contributions as a story and shareable cards.</p>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="live-dot"></span> THE {{year()}} EDITION IS LIVE</p>
+      <h1>Your year<br>in <em>code.</em></h1>
+      <p class="hero-desc">Type a GitHub username. Replay your {{year()}} as a story: contributions, streaks, stars and languages. Then get a card to share.</p>
+      <gw-user-form [year]="year()" (submitted)="unwrap($event)" />
+      <div class="link-row">
+        <a [routerLink]="['/story',year(),'demo']" [queryParams]="{mock:1}">Watch a demo →</a>
+        <a [routerLink]="['/',year()-1]">Missed {{year()-1}}? →</a>
+      </div>
+      @if(config()?.sponsor; as sponsor) {
+        <p class="sponsor">Supported by <a [href]="sponsor.url" target="_blank" rel="noopener">{{sponsor.name}} ↗</a></p>
+      }
+    </div>
+  </section>
 </main>
+<gw-footer [year]="year()" />
