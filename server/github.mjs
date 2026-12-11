@@ -47,7 +47,7 @@ export function createProvider({ token = process.env.GITHUB_TOKEN, fetcher = fet
         const p = await gql(PROFILE, { login, from, to });
         const { contributionsCollection: c, ...profile } = p;
         const weeks = c?.contributionCalendar?.weeks;
-        if (!Array.isArray(weeks) || weeks.some(w => !Array.isArray(w?.contributionDays)))
+        if (!Array.isArray(weeks) || weeks.some(w => !Array.isArray(w?.contributionDays) || w.contributionDays.some(d => !d || typeof d.date !== 'string' || !Number.isSafeInteger(d.contributionCount) || d.contributionCount < 0)) || (c.totalCommitContributions != null && (!Number.isSafeInteger(c.totalCommitContributions) || c.totalCommitContributions < 0)))
             throw new HttpError(502, 'GitHub contribution calendar is unavailable.');
         const repos = [];
         let after = null;

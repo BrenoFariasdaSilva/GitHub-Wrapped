@@ -63,3 +63,14 @@ test('failed requests clear pending entries for a retry', async () => {
     await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === 502);
     assert.equal(calls, 2);
 });
+test('invalid contribution days and commit totals return safe 502 errors', async () => {
+    for (const collection of [
+        { ...user.contributionsCollection, contributionCalendar: { weeks: [{ contributionDays: [null] }] } },
+        { ...user.contributionsCollection, contributionCalendar: { weeks: [{ contributionDays: [{ date: '2026-01-01', contributionCount: -1 }] }] } },
+        { ...user.contributionsCollection, totalCommitContributions: 'two' }
+    ]) {
+        const malformed = { ...user, contributionsCollection: collection };
+        const get = createProvider({ token: 'test-token', clock, fetcher: async () => response({ user: malformed }) });
+        await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === 502);
+    }
+});
