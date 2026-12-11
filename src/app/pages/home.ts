@@ -15,6 +15,7 @@ export class HomePage implements OnInit, OnDestroy {
     private sub?: Subscription;
     year = signal(currentYear());
     config = signal<Config | null>(null);
+    artCells = Array.from({ length: 154 }, (_, index) => .12 + ((index * 73 + 19) % 97) / 112);
 
     ngOnInit() {
         this.sub = combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([params, query]) => {
