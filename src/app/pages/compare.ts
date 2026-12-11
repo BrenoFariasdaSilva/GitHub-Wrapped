@@ -5,9 +5,10 @@ import { Subscription } from 'rxjs';
 import { Api, errorText } from '../core/api';
 import { parseYear } from '../core/navigation';
 import { HeaderComponent, FooterComponent } from '../shared/header';
+import { HeatmapComponent } from '../shared/heatmap';
 import { demoStats, fmt, validLogin } from '../../../shared/stats.mjs';
 import type { Stats } from '../../../shared/stats.mjs';
-@Component({ selector: 'gw-compare', standalone: true, imports: [FormsModule, RouterLink, HeaderComponent, FooterComponent], templateUrl: './compare.html' })
+@Component({ selector: 'gw-compare', standalone: true, imports: [FormsModule, RouterLink, HeaderComponent, FooterComponent, HeatmapComponent], templateUrl: './compare.html' })
 export class ComparePage implements OnInit, OnDestroy {
     private api = inject(Api);
     private route = inject(ActivatedRoute);
