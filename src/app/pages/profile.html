@@ -1,0 +1,51 @@
+<gw-header [year]="year()"/>
+<main id="main-content" class="shell profile-page">@if(loading()) {
+<section class="loading-state" role="status">
+<span class="spinner">
+</span>
+<h1>Loading the year in code.</h1>
+</section>}
+@else if(error()) {
+<section class="loading-state">
+<h1>Profile unavailable.</h1>
+<p role="alert">{{error()}}</p>
+<button class="primary" (click)="load()">Retry</button>
+<a class="secondary" routerLink="/">Back home</a>
+</section>}
+@else{@if(stats();as s) {
+<section class="profile-hero">
+<div class="profile-id">@if(s.profile.avatarUrl) {
+<img [src]="s.profile.avatarUrl" [alt]="s.profile.login+' avatar'">}
+@else{<span class="avatar-fallback">GW</span>}<div>
+<p class="eyebrow">GitHub Wrapped {{s.year}}
+@if(s.demo){· DEMO}</p>
+<h1>&#64;{{s.profile.login}}<br>
+<em>in code.</em>
+</h1>
+<p class="muted">{{s.rank}} (estimated) · {{s.power}} · {{s.languages[0]?.name??'No language data'}}</p>
+</div>
+</div>
+<div class="metric-grid">
+<div>
+<span>Contributions</span>
+<b>{{compact(s.total)}}</b>
+</div>
+<div>
+<span>Longest streak</span>
+<b>{{s.longestStreak}}d</b>
+</div>
+<div>
+<span>Stars</span>
+<b>{{compact(s.stars)}}</b>
+</div>
+<div>
+<span>Best month</span>
+<b>{{s.bestMonth.name.slice(0,3)}}</b>
+</div>
+</div>
+<div class="link-row">
+<a class="primary" [routerLink]="['/story',s.year,s.profile.login]" [queryParams]="s.demo?{mock:1}:{}">Watch &#64;{{s.profile.login}}’s story →</a>@if(!s.demo) {
+<a class="secondary" [href]="s.profile.url" target="_blank" rel="noopener">GitHub profile ↗</a>}</div>
+</section>
+}}</main>
+<gw-footer [year]="year()"/>
