@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, OnDestroy, signal, computed } from '@angular/core';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { Subscription, combineLatest } from 'rxjs';
 import { Api, Activity, Config } from '../core/api';
 import { goStory, parseYear } from '../core/navigation';
@@ -8,7 +9,7 @@ import { UserFormComponent } from '../shared/user-form';
 import { GlobeComponent } from '../shared/globe';
 import { currentYear, validLogin, fmt } from '../../../shared/stats.mjs';
 
-@Component({ selector: 'gw-home', standalone: true, imports: [RouterLink, HeaderComponent, FooterComponent, UserFormComponent, GlobeComponent], templateUrl: './home.html' })
+@Component({ selector: 'gw-home', standalone: true, imports: [RouterLink, FormsModule, HeaderComponent, FooterComponent, UserFormComponent, GlobeComponent], templateUrl: './home.html' })
 export class HomePage implements OnInit, OnDestroy {
     private api = inject(Api);
     private route = inject(ActivatedRoute);
@@ -32,6 +33,9 @@ export class HomePage implements OnInit, OnDestroy {
     artCells = Array.from({ length: 154 }, (_, index) => .12 + ((index * 73 + 19) % 97) / 112);
     failedPreviews = signal(new Set<string>());
     featured = [{ login: 'torvalds', description: 'Creator of Linux and git', style: 'Bento', theme: 'festival' }, { login: 'yyx990803', description: 'Creator of Vue.js', style: 'Headline', theme: 'lime' }, { login: 'sindresorhus', description: 'Open source maintainer', style: 'Poster', theme: 'green' }, { login: 'gaearon', description: 'Co-author of Redux', style: 'Headline', theme: 'sunset' }, { login: 'taylorotwell', description: 'Creator of Laravel', style: 'OG', theme: 'graphite' }, { login: 'levelsio', description: 'Indie maker', style: 'Poster', theme: 'festival' }];
+    left = '';
+    right = '';
+    compareError = signal('');
 
     ngOnInit() {
         this.sub = combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([params, query]) => {
@@ -59,6 +63,15 @@ export class HomePage implements OnInit, OnDestroy {
         return '/api/card?' + new URLSearchParams({ username: feature.login, year: String(this.year()), style: feature.style.toLowerCase(), theme: feature.theme, size: 'wide' });
     }
     previewFailed(login: string) { this.failedPreviews.update(previous => new Set([...previous, login])); }
+    compare() {
+        const left = this.left.trim().replace(/^@/, ''), right = this.right.trim().replace(/^@/, '');
+        if (!validLogin(left) || !validLogin(right)) {
+            this.compareError.set('Enter two valid GitHub usernames.');
+            return;
+        }
+        this.compareError.set('');
+        void this.router.navigate(['/compare'], { queryParams: { a: left, b: right, year: this.year() } });
+    }
     unwrap(event: { login: string; publicFeed: boolean }) {
         goStory(this.router, this.year(), event.login, { new: 1, feed: event.publicFeed ? 1 : 0 });
     }

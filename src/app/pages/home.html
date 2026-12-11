@@ -115,5 +115,27 @@
 </div>
 </a>}</div>
 </section>
+<section class="compare-home">
+<div>
+<p class="eyebrow">Head to head</p>
+<h2>Code together.<br>
+<em>Compare the year.</em>
+</h2>
+<p class="muted">Put your {{year()}} next to a friend’s.</p>
+</div>
+<form (ngSubmit)="compare()" class="compare-form">
+<label class="user-input">
+<span>&#64;</span>
+<input name="a" aria-label="First GitHub username" placeholder="you" [(ngModel)]="left" required maxlength="39">
+</label>
+<span class="vs">VS</span>
+<label class="user-input">
+<span>&#64;</span>
+<input name="b" aria-label="Second GitHub username" placeholder="a-friend" [(ngModel)]="right" required maxlength="39">
+</label>
+<button class="primary" type="submit">Compare →</button>@if(compareError()) {
+<p role="alert" class="form-error">{{compareError()}}</p>}<a [routerLink]="['/compare']" [queryParams]="{mock:1,year:year()}">Try a demo comparison →</a>
+</form>
+</section>
 </main>
 <gw-footer [year]="year()" />
