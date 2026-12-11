@@ -142,7 +142,7 @@ In order to run the project, run the following command:
 npm start
 ```
 
-Open <http://localhost:4200>. The local API listens on port 3000; the Angular development server proxies `/api/**`. The **Watch a demo** link and demo comparison work without a GitHub token. No actual GitHub data is simulated or substituted when an API request fails.
+`npm start` opens <http://localhost:4200> in your default browser when the development server is ready. The local API listens on port 3000; the Angular development server proxies `/api/**`. The **Watch a demo** link and demo comparison work without a GitHub token. No actual GitHub data is simulated or substituted when an API request fails.
 
 ### Commands
 
