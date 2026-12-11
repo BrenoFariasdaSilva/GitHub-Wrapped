@@ -226,3 +226,20 @@ tests/              Node tests + Playwright browser tests
 - All 31 offline Node tests passed in Node 22.16.0. All 80 SVG card combinations also decoded and exported to PNG in headless Chromium at the specified pixel dimensions. Tests cover GraphQL response fixtures, pagination, errors, HTTP routes, analytics, date/streak logic, escaping, and the 80 layout/theme/size combinations.
 - The execution environment had no DNS/network access to npm or the live website. No package lock could be generated; `npm install` will generate one. The Angular AOT build, browser end-to-end suite, and real-token GitHub integration were **not** executed in the creation environment. Run the commands above (or CI) to verify the full installed project. Browser tests are supplied, not claimed to have passed.
 - The original site was inspected through its public landing page, public profile pages, guide, and API source; client-rendered animation pixels could not be inspected directly. This is a feature-oriented reimplementation, not a verified pixel-perfect clone.
+
+## How to Cite?
+
+If you use GitHub-Wrapped in your research, please cite it using the following BibTeX entry:
+
+```bibtex
+@misc{softwaregithubwrapped:2026,
+  title = {GitHub-Wrapped: An Interactive GitHub Year in Review},
+  author = {Breno Farias da Silva},
+  year = {2026},
+  howpublished = {https://github.com/BrenoFariasdaSilva/GitHub-Wrapped}
+}
+```
+
+If you find this repository valuable, please don't forget to give it a ⭐ to show your support! Contributions are highly encouraged, whether by creating issues for feedback or submitting pull requests (PRs) to improve the project. For details on how to contribute, please refer to the [Contributing](#contributing) section below.
+
+Thank you for your support and for recognizing the contribution of this tool to your work!
