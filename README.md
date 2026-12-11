@@ -141,9 +141,9 @@ If you use the disk-perf-git-and-pnpm in your research, please cite it using the
 @misc{softwaredisk-perf-git-and-pnpm:2024,
   title = {disk-perf-git-and-pnpm: Project-Description},
   author = {Breno Farias da Silva},
-  year = {2024},
+  year = {2026},
   howpublished = {https://github.com/BrenoFariasdaSilva/disk-perf-git-and-pnpm},
-  note = {Accessed on September 11, 2024}
+  note = {Accessed on December 11, 2026}
 }
 ```
 
