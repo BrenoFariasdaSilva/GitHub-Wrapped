@@ -294,3 +294,7 @@ We thank the following people who contributed to this project:
     </td>
   </tr>
 </table>
+
+## Attribution
+
+Reference and inspiration: [GitHub Wrapped](https://git-wrapped.com/). GitHub is a trademark of its respective owner. Geographic outlines use Natural Earth low-resolution public-domain data ([naturalearthdata.com](https://www.naturalearthdata.com/about/terms-of-use/)), simplified and converted to local JSON. No original frontend code or proprietary artwork was incorporated.
