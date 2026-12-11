@@ -35,7 +35,7 @@ export function createApp({ provider = createProvider(), activity = createActivi
         if (++value.count > 60) throw new HttpError(429, 'Too many requests. Try again in a minute.');
     };
     const body = async req => {
-        if (!String(req.headers['content-type'] ?? '').toLowerCase().startsWith('application/json')) throw new HttpError(415, 'Expected JSON.');
+        if (!/^application\/json(?:\s*;|\s*$)/i.test(String(req.headers['content-type'] ?? ''))) throw new HttpError(415, 'Expected JSON.');
         const chunks = [];
         let bytes = 0;
         for await (const chunk of req) {

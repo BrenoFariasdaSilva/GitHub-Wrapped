@@ -149,14 +149,14 @@ test('activity does not count a wrap when persistence fails', () => {
         rmSync(dir, { recursive: true, force: true });
     }
 });
-async function withServer(fn) {
+async function withServer(fn, options = {}) {
     const dir = mkdtempSync(join(tmpdir(), 'wrapped-web-'));
     writeFileSync(join(dir, 'index.html'), '<html>Angular fixture</html>');
     const provider = async (login, year) => {
         if (login === 'missing') throw new HttpError(404, 'GitHub user not found.');
         return { ...demoStats(year, 0, now), demo: false, profile: { ...user, login, contributionsCollection: undefined } };
     };
-    const app = createApp({ root: dir, provider, clock, activity: createActivity({ clock: () => now.getTime() }) });
+    const app = createApp({ root: dir, provider, clock, activity: createActivity({ clock: () => now.getTime() }), ...options });
     await new Promise(resolve => app.listen(0, '127.0.0.1', resolve));
     try {
         await fn(`http://127.0.0.1:${app.address().port}`, dir);
@@ -202,10 +202,17 @@ test('HTTP activity records verified wraps with explicit public-feed consent', (
 test('HTTP activity rejects non-JSON, malformed and oversized bodies', () => withServer(async base => {
     const post = (body, type = 'application/json') => fetch(base + '/api/activity', { method: 'POST', headers: { 'content-type': type }, body });
     assert.equal((await post('{}', 'text/plain')).status, 415);
+    assert.equal((await post('{}', 'application/json-malformed')).status, 415);
     assert.equal((await post('{')).status, 400);
     assert.equal((await post(' '.repeat(4097))).status, 413);
     assert.equal((await post(JSON.stringify({ login: 'example', year: 2026, publicFeed: 'yes' }))).status, 400);
 }));
+test('HTTP real-data route reports unavailable credentials without exposing one', () => withServer(async base => {
+    const response = await fetch(base + '/api/stats?username=example&year=2026');
+    assert.equal(response.status, 503);
+    const body = await response.text();
+    assert.doesNotMatch(body, /test-token|Bearer|GITHUB_TOKEN=/);
+}, { provider: createProvider({ token: '' }) }));
 test('HTTP card and compatibility routes serve validated SVG', () => withServer(async base => {
     const card = await fetch(base + '/api/github/wrapped-card?username=example&year=2026&theme=0');
     assert.equal(card.status, 200);
@@ -238,4 +245,8 @@ test('HTTP rate limiting uses the socket address, not forwarded headers', () => 
     }
     assert.equal((await fetch(base + '/api/demo?year=2026')).status, 429);
     assert.equal((await fetch(base + '/api/health')).status, 200);
+}));
+test('HTTP static route reports a missing build as not found', () => withServer(async (base, dir) => {
+    rmSync(dir, { recursive: true, force: true });
+    assert.equal((await fetch(base + '/')).status, 404);
 }));
