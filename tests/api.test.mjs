@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProvider, HttpError } from '../server/github.mjs';
 import { createActivity } from '../server/activity.mjs';
-import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
+import { createApp } from '../server/index.mjs';
+import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const now = new Date('2026-12-04T20:00:00Z');
@@ -147,3 +148,25 @@ test('activity does not count a wrap when persistence fails', () => {
         rmSync(dir, { recursive: true, force: true });
     }
 });
+async function withServer(fn) {
+    const dir = mkdtempSync(join(tmpdir(), 'wrapped-web-'));
+    writeFileSync(join(dir, 'index.html'), '<html>Angular fixture</html>');
+    const app = createApp({ root: dir });
+    await new Promise(resolve => app.listen(0, '127.0.0.1', resolve));
+    try {
+        await fn(`http://127.0.0.1:${app.address().port}`, dir);
+    } finally {
+        await new Promise(resolve => app.close(resolve));
+        rmSync(dir, { recursive: true, force: true });
+    }
+}
+test('HTTP health and static routes use safe status, MIME and deep links', () => withServer(async base => {
+    const health = await fetch(base + '/api/health');
+    assert.equal(health.status, 200);
+    assert.deepEqual(await health.json(), { ok: true });
+    assert.match(await (await fetch(base + '/profiles/example')).text(), /Angular fixture/);
+    assert.equal((await fetch(base + '/missing.js')).status, 404);
+    assert.equal((await fetch(base + '/index.html', { method: 'HEAD' })).status, 200);
+    assert.equal((await fetch(base + '/', { method: 'POST' })).status, 405);
+    assert.equal((await fetch(base + '/api/unknown')).status, 404);
+}));
