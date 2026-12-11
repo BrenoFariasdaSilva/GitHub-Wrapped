@@ -1,0 +1,30 @@
+<section class="card-studio">
+  <div class="section-top">
+    <div>
+      <p class="eyebrow">Make it yours</p>
+      <h2>Download the cards.</h2>
+      <p class="muted">Four layouts. Five colours. Three sizes.</p>
+    </div>
+  </div>
+  <div class="control-row" aria-label="Card size">
+    @for(option of sizes; track option.id) {
+      <button [class.selected]="size()===option.id" [attr.aria-pressed]="size()===option.id" (click)="size.set(option.id)">{{option.name}} <small>{{option.ratio}}</small></button>
+    }
+  </div>
+  <p class="muted small">{{dimensions().width}} × {{dimensions().height}} px</p>
+  <div class="control-row themes" aria-label="Card colour">
+    @for(option of themes; track option.id) {
+      <button [class.selected]="theme()===option.id" [attr.aria-pressed]="theme()===option.id" (click)="theme.set(option.id)">
+        <span class="swatch" [style.background]="option.accent"></span>{{option.name}}
+      </button>
+    }
+  </div>
+  <div class="cards-grid">
+    @for(card of cards(); track card.style) {
+      <article class="card-option">
+        <div class="card-preview"><img [src]="card.url" [alt]="card.style+' card for '+stats().profile.login" [style.aspect-ratio]="dimensions().width+'/'+dimensions().height"></div>
+        <div class="card-controls"><span class="capitalize">{{card.style}} · {{themeName()}}</span></div>
+      </article>
+    }
+  </div>
+</section>
