@@ -64,3 +64,15 @@ export function summarize({ profile, rawDays, repos = [], commitCount = null, ye
     const peak = (arr) => arr.reduce((a, b) => b.count > a.count ? b : a, { name: '—', count: 0 });
     return { profile, year, asOf: last, days, total, commitCount, activeDays: active, average: days.length ? total / days.length : 0, longestStreak: best, streakStart: bestStart, streakEnd: bestEnd, currentStreak: streak, months, weekdays, bestMonth: peak(months), bestDay: peak(weekdays), stars: repos.reduce((s, r) => s + (r.stargazerCount ?? 0), 0), repositories: repos.length, languages: languageMix(repos), rank: rankFor(total), power: powerFor(total), demo };
 }
+export function demoStats(year = currentYear(), variant = 0, now = new Date()) {
+    const { from, to } = bounds(year, now);
+    const rawDays = [];
+    let seed = 1234 + variant * 997;
+    const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    for (let t = Date.parse(from); t <= Date.parse(to.slice(0, 10)); t += DAY) {
+        const d = new Date(t);
+        rawDays.push({ date: d.toISOString().slice(0, 10), contributionCount: random() < 0.23 ? 0 : Math.floor(random() * 19) + 1 });
+    }
+    const edges = [['TypeScript', 65, '#3178c6'], ['Python', 20, '#3572A5'], ['CSS', 10, '#563d7c'], ['HTML', 5, '#e34c26']].map(([name, size, color]) => ({ size, node: { name, color } }));
+    return summarize({ profile: { login: variant ? 'demo-friend' : 'demo', name: variant ? 'Demo Friend' : 'Demo Developer', avatarUrl: '', url: '', bio: 'Synthetic demonstration profile' }, rawDays, repos: [{ stargazerCount: variant ? 876 : 1248, languages: { edges } }], commitCount: null, year, now, demo: true });
+}
