@@ -1,0 +1,210 @@
+import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+test('home, demo story, navigation, card options and PNG export', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/2025');
+    await expect(page.getByRole('heading', { name: 'Your year in code.' })).toBeVisible();
+    await page.getByRole('link', { name: 'Watch a demo' }).click();
+    await expect(page.getByText('Demo · synthetic data')).toBeVisible();
+    await page.getByRole('button', { name: 'Next chapter' }).click();
+    await expect(page.getByRole('heading', { name: 'contributions.' })).toBeVisible();
+    await page.getByRole('button', { name: 'Skip to cards' }).click();
+    await expect(page.getByRole('heading', { name: 'Download the cards.' })).toBeVisible();
+    await expect(page.locator('.card-preview img')).toHaveCount(4);
+    await page.getByRole('button', { name: 'Square 1:1' }).click();
+    await page.getByRole('button', { name: 'Graphite', exact: true }).click();
+    const event = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'PNG ↓', exact: true }).first().click();
+    const download = await event;
+    expect(download.suggestedFilename()).toContain('square.png');
+    const path = await download.path();
+    expect(path).not.toBeNull();
+    const data = await readFile(path!);
+    expect(data.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(data.readUInt32BE(16)).toBe(1080);
+    expect(data.readUInt32BE(20)).toBe(1080);
+});
+test('comparison demo and direct link to second variant', async ({ page }) => {
+    await page.goto('/compare?mock=1&year=2025');
+    await expect(page.getByRole('heading', { level: 2, name: '@demo', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: '@demo-friend', exact: true })).toBeVisible();
+    await expect(page.getByText('Longest streak (days)')).toBeVisible();
+    await page.getByRole('link', { name: 'Watch story' }).last().click();
+    await expect(page.locator('.story-stage .eyebrow')).toHaveText('@demo-friend');
+});
+test('invalid username handled locally', async ({ page }) => { await page.goto('/2025'); await page.getByRole('textbox', { name: 'GitHub username', exact: true }).fill('a b'); await page.getByRole('button', { name: 'Unwrap 2025' }).click(); await expect(page.getByRole('alert')).toContainText('valid GitHub username'); });
+test('API error rendered with retry and demo path', async ({ page }) => { await page.route('**/api/stats?*', route => route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: 'GitHub user not found.' }) })); await page.goto('/story/2025/missing'); await expect(page.getByRole('alert')).toHaveText('GitHub user not found.'); await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible(); });
+
+test('dashboard controls, featured cards and information routes', async ({ page }) => {
+    await page.goto('/2025');
+    await expect(page.locator('.feature-grid .feature')).toHaveCount(6);
+    await page.getByRole('button', { name: 'Today' }).click();
+    await expect(page.getByRole('button', { name: 'Today' })).toHaveClass(/selected/);
+    await page.getByRole('button', { name: 'Feed', exact: true }).click();
+    await expect(page.getByText('No public entries yet.')).toBeVisible();
+    const globe = page.getByRole('img', { name: /Interactive world globe/ });
+    await globe.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('+');
+    await expect(globe).toBeFocused();
+    await page.goto('/guide');
+    await expect(page.getByRole('heading', { name: 'What’s in your Wrapped?' })).toBeVisible();
+    await page.goto('/github-wrapped-2026');
+    await expect(page.getByRole('heading', { name: 'What’s in your Wrapped?' })).toBeVisible();
+    await page.goto('/sponsor');
+    await expect(page.getByText('No sponsorship is configured', { exact: false })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('demo profile cards and missing-token recovery', async ({ page }) => {
+    await page.goto('/profiles/demo?mock=1&year=2025');
+    await expect(page.getByRole('heading', { name: '@demo in code.' })).toBeVisible();
+    await expect(page.locator('.card-preview img')).toHaveCount(4);
+    await page.getByRole('button', { name: 'Wide 4:3' }).click();
+    await expect(page.getByText('1200 × 900 px')).toBeVisible();
+    await expect(page.locator('.embed-panel')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.goto('/profiles/example');
+    await expect(page.getByRole('alert')).toContainText('GITHUB_TOKEN');
+    await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+    await page.getByRole('link', { name: 'Back home' }).click();
+    await expect(page.getByRole('heading', { name: 'Your year in code.' })).toBeVisible();
+});
+
+test('story timing pauses on command and when hidden', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-11T12:00:00Z') });
+    await page.goto('/story/2025/demo?mock=1');
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Intro');
+    await page.clock.runFor(9_100);
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Contributions');
+    await page.getByRole('button', { name: 'Pause story' }).click();
+    await page.clock.runFor(12_000);
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Contributions');
+    await page.getByRole('button', { name: 'Play story' }).click();
+    await page.evaluate(() => {
+        Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect(page.getByRole('button', { name: 'Play story' })).toBeVisible();
+    await page.clock.runFor(12_000);
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Contributions');
+});
+
+test('story keyboard, swipe and reduced-motion controls', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/story/2025/demo?mock=1');
+    await expect(page.getByRole('button', { name: 'Play story' })).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Contributions');
+    await page.evaluate(() => {
+        const stage = document.querySelector('.story-stage')!;
+        const start = new Touch({ identifier: 1, target: stage, clientX: 280, clientY: 400 });
+        const end = new Touch({ identifier: 1, target: stage, clientX: 100, clientY: 400 });
+        stage.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, changedTouches: [start] }));
+        stage.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [end] }));
+    });
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Streak');
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Contributions');
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL('/');
+});
+
+test('late sponsor configuration keeps the card finale selected', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/api/config', async route => {
+        await gate;
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ year: 2025, dataAvailable: false, sponsor: { name: 'Test Sponsor', url: 'https://example.com' } }) });
+    });
+    await page.goto('/story/2025/demo?mock=1');
+    await page.getByRole('button', { name: 'Skip to cards' }).click();
+    release();
+    await expect(page.getByRole('button', { name: 'Sponsor', exact: true })).toBeVisible();
+    await expect(page.locator('.story-progress [aria-current]')).toHaveAttribute('aria-label', 'Cards');
+    await expect(page.locator('.story-final')).toBeVisible();
+});
+
+test('opted-in wrap records consent and shows public embed controls', async ({ page, request }) => {
+    const stats = await (await request.get('/api/demo?year=2025')).json();
+    stats.demo = false;
+    stats.profile = { ...stats.profile, login: 'octocat', name: 'Octocat', url: 'https://github.com/octocat' };
+    await page.route('**/api/stats?*', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(stats) }));
+    await page.route('**/api/activity', route => route.request().method() === 'POST'
+        ? route.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true}' })
+        : route.continue());
+    await page.goto('/2025');
+    await page.getByRole('textbox', { name: 'GitHub username', exact: true }).first().fill('octocat');
+    await page.getByRole('checkbox', { name: /Include my searched username/ }).check();
+    const recorded = page.waitForRequest(r => r.url().endsWith('/api/activity') && r.method() === 'POST');
+    await page.getByRole('button', { name: 'Unwrap 2025' }).first().click();
+    expect((await recorded).postDataJSON()).toMatchObject({ login: 'octocat', year: 2025, publicFeed: true, source: 'Direct' });
+    await page.getByRole('button', { name: 'Skip to cards' }).click();
+    await expect(page.locator('.embed-panel')).toBeVisible();
+    await expect(page.locator('.code-row code')).toContainText('/api/card?username=octocat');
+    await page.getByRole('button', { name: 'HTML', exact: true }).click();
+    await expect(page.locator('.code-row code')).toContainText('<img src=');
+    await page.getByRole('button', { name: 'Image URL' }).click();
+    await expect(page.locator('.code-row code')).toHaveText(/\/api\/card\?/);
+    const pending = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download 1200 × 630 PNG' }).click();
+    const path = await (await pending).path();
+    expect(path).not.toBeNull();
+    const data = await readFile(path!);
+    expect(data.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([1200, 630]);
+});
+
+test('comparison counts equal metrics as ties', async ({ page, request }) => {
+    const stats = await (await request.get('/api/demo?year=2025')).json();
+    stats.demo = false;
+    await page.route('**/api/stats?*', route => {
+        const login = new URL(route.request().url()).searchParams.get('username');
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...stats, profile: { ...stats.profile, login, name: login } }) });
+    });
+    await page.goto('/compare?a=alice&b=bob&year=2025');
+    await expect(page.locator('.duel-score strong').first()).toHaveText('0');
+    await expect(page.locator('.duel-score strong').last()).toHaveText('0');
+    await expect(page.locator('.duel-score small')).toHaveText('4 tied');
+    await expect(page.locator('.duel-row .winner')).toHaveCount(0);
+});
+
+test('late comparison responses cannot replace a newer pair', async ({ page, request }) => {
+    const stats = await (await request.get('/api/demo?year=2025')).json();
+    stats.demo = false;
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/api/stats?*', async route => {
+        const login = new URL(route.request().url()).searchParams.get('username');
+        if (login === 'alice' || login === 'bob') await gate;
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...stats, profile: { ...stats.profile, login, name: login } }) });
+    });
+    await page.goto('/compare?a=alice&b=bob&year=2025');
+    await page.getByRole('textbox', { name: 'First GitHub username' }).fill('charlie');
+    await page.getByRole('textbox', { name: 'Second GitHub username' }).fill('dave');
+    await page.getByRole('button', { name: 'Compare →' }).click();
+    await expect(page.getByRole('heading', { level: 2, name: '@charlie' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: '@dave' })).toBeVisible();
+    const oldResponses = Promise.all(['alice', 'bob'].map(login => page.waitForResponse(r => new URL(r.url()).searchParams.get('username') === login)));
+    release();
+    await oldResponses;
+    await expect(page.getByRole('heading', { level: 2, name: '@alice' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 2, name: '@bob' })).toHaveCount(0);
+});
+
+test('compatibility story routes and successful pages avoid browser errors', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    await page.goto('/2025?u=demo&mock=1');
+    await expect(page).toHaveURL(/\/story\/2025\/demo\?mock=1/);
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Intro');
+    await page.goto('/2025/demo?mock=1');
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Intro');
+    await page.goto('/profiles/demo?mock=1&year=2025');
+    await expect(page.locator('.card-preview img')).toHaveCount(4);
+    await page.goto('/compare?mock=1&year=2025');
+    await expect(page.locator('.duel-row')).toHaveCount(4);
+    expect(errors).toEqual([]);
+});

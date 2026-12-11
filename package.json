@@ -21,6 +21,7 @@
     "@angular/build": "~20.3.0",
     "@angular/cli": "~20.3.0",
     "@angular/compiler-cli": "~20.3.0",
+    "@playwright/test": "1.65.2",
     "typescript": "~5.9.2"
   },
   "scripts": {
@@ -28,6 +29,7 @@
     "start:ui": "ng serve --proxy-config proxy.conf.json",
     "serve": "node --env-file-if-exists=.env server/index.mjs",
     "build": "ng build",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test"
   }
 }

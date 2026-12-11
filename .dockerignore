@@ -1,0 +1,13 @@
+node_modules
+.git
+.env
+.env.*
+!.env.example
+dist
+.angular
+data
+playwright-report
+test-results
+.playwright-cli
+.DS_Store
+*.log
