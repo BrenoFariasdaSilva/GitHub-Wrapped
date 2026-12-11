@@ -30,10 +30,13 @@ export class HomePage implements OnInit, OnDestroy {
         return !activity ? [] : this.tab() === 'Countries' ? activity.countries : this.tab() === 'Sources' ? activity.sources : activity.devices;
     });
     artCells = Array.from({ length: 154 }, (_, index) => .12 + ((index * 73 + 19) % 97) / 112);
+    failedPreviews = signal(new Set<string>());
+    featured = [{ login: 'torvalds', description: 'Creator of Linux and git', style: 'Bento', theme: 'festival' }, { login: 'yyx990803', description: 'Creator of Vue.js', style: 'Headline', theme: 'lime' }, { login: 'sindresorhus', description: 'Open source maintainer', style: 'Poster', theme: 'green' }, { login: 'gaearon', description: 'Co-author of Redux', style: 'Headline', theme: 'sunset' }, { login: 'taylorotwell', description: 'Creator of Laravel', style: 'OG', theme: 'graphite' }, { login: 'levelsio', description: 'Indie maker', style: 'Poster', theme: 'festival' }];
 
     ngOnInit() {
         this.sub = combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([params, query]) => {
             this.year.set(parseYear(params.get('year')));
+            this.failedPreviews.set(new Set());
             const username = query.get('u');
             if (username && validLogin(username)) goStory(this.router, this.year(), username, { mock: query.get('mock') === '1' ? 1 : 0 });
         });
@@ -52,6 +55,10 @@ export class HomePage implements OnInit, OnDestroy {
         }
     }
     setPeriod(period: string) { this.period.set(period); void this.refresh(); }
+    previewUrl(feature: { login: string; style: string; theme: string }) {
+        return '/api/card?' + new URLSearchParams({ username: feature.login, year: String(this.year()), style: feature.style.toLowerCase(), theme: feature.theme, size: 'wide' });
+    }
+    previewFailed(login: string) { this.failedPreviews.update(previous => new Set([...previous, login])); }
     unwrap(event: { login: string; publicFeed: boolean }) {
         goStory(this.router, this.year(), event.login, { new: 1, feed: event.publicFeed ? 1 : 0 });
     }

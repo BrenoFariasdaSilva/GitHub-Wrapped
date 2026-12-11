@@ -89,5 +89,31 @@
 <p class="small muted">Local aggregate activity · no third-party tracking.</p>
 </div>
 </section>
+<section class="featured-section">
+<div class="section-top">
+<div>
+<p class="eyebrow">Examples</p>
+<h2>Featured profiles.</h2>
+<p class="muted">Explore a year in code in four styles and five colours.</p>
+</div>
+</div>
+<div class="feature-grid">@for(f of featured;track f.login) {
+<a class="feature" [routerLink]="['/story',year(),f.login]" [queryParams]="{source:'Featured',new:1}">@if(config()?.dataAvailable&&!failedPreviews().has(f.login)) {
+<img class="feature-real" [src]="previewUrl(f)" [alt]="f.login+' GitHub Wrapped card'" loading="lazy" (error)="previewFailed(f.login)">}
+@else{<div class="feature-art" [class]="'feature-art '+f.theme">
+<span>{{year()}} / {{f.style}}</span>
+<img [src]="'https://github.com/'+f.login+'.png?size=120'" alt="" loading="lazy">
+<strong>{{f.login}}</strong>
+<div class="mini-grid">@for(n of artCells.slice(0,70);track $index) {
+<i [style.opacity]="n">
+</i>}</div>
+<span>YEAR IN CODE ↗</span>
+</div>}<div class="feature-caption">
+<b>&#64;{{f.login}}</b>
+<span>{{f.description}}</span>
+<small>{{f.style}} style</small>
+</div>
+</a>}</div>
+</section>
 </main>
 <gw-footer [year]="year()" />
