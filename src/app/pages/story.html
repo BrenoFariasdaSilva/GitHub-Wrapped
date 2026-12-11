@@ -1,0 +1,10 @@
+<main id="main-content" class="story-page">
+  <header class="story-header"><a routerLink="/" class="brand">GitHub Wrapped {{year()}}</a><a routerLink="/" aria-label="Close story">✕</a></header>
+  @if(loading()) {
+    <section class="loading-state" role="status"><h1>Unwrapping your year.</h1><p>Reading GitHub activity for &#64;{{login()}}…</p></section>
+  } @else if(error()) {
+    <section class="loading-state"><h1>Something went wrong.</h1><p role="alert">{{error()}}</p><button (click)="retry()">Retry</button><a routerLink="/">Try another username</a></section>
+  } @else if(stats(); as s) {
+    <section class="loading-state"><h1>&#64;{{s.profile.login}}’s {{s.year}} in code.</h1><p>{{fmt(s.total)}} contributions</p></section>
+  }
+</main>
