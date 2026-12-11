@@ -300,3 +300,12 @@ dd small{display:block;font-weight:400;color:var(--muted);margin-top:5px}
 .story-actions .small-button:nth-child(2){max-width:96px}
 .story-header .brand b{display:none}
 }
+@media(max-width:850px){
+.duel-calendars{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+.duel{padding:15px}
+.compare-inputs{display:grid;grid-template-columns:1fr}
+.compare-inputs .vs{justify-self:center}
+.duel-header h2{font-size:1rem}
+}
