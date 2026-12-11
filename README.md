@@ -143,3 +143,15 @@ npm start
 ```
 
 Open <http://localhost:4200>. The local API listens on port 3000; the Angular development server proxies `/api/**`. The **Watch a demo** link and demo comparison work without a GitHub token. No actual GitHub data is simulated or substituted when an API request fails.
+
+### Commands
+
+```bash
+npm test                 # Dependency-free Node unit + HTTP integration tests
+npm run build            # Angular production AOT build
+npm run serve            # Serve built frontend and API on :3000
+npm run start:ui         # Angular development server only
+npm run start:api        # Node API only
+npx playwright install chromium
+npm run test:e2e         # Desktop + mobile Chromium browser tests
+```
