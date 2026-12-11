@@ -14,6 +14,8 @@ export function createProvider({ token = process.env.GITHUB_TOKEN, fetcher = fet
         catch {
             throw new HttpError(502, 'Could not reach GitHub. Please try again.');
         }
+        if (!res || typeof res.status !== 'number' || typeof res.json !== 'function')
+            throw new HttpError(502, 'GitHub returned an unexpected response.');
         if (res.status === 401)
             throw new HttpError(503, 'GitHub API credentials are invalid. Contact the server operator.');
         if (res.status === 429 || res.status === 403)
@@ -27,8 +29,10 @@ export function createProvider({ token = process.env.GITHUB_TOKEN, fetcher = fet
         catch {
             throw new HttpError(502, 'GitHub returned invalid data.');
         }
+        if (!body || typeof body !== 'object' || Array.isArray(body) || (body.errors != null && !Array.isArray(body.errors)))
+            throw new HttpError(502, 'GitHub returned invalid data.');
         if (body.errors?.length) {
-            if (body.errors.some(e => e.type === 'NOT_FOUND'))
+            if (body.errors.some(e => e?.type === 'NOT_FOUND'))
                 throw new HttpError(404, 'GitHub user not found.');
             throw new HttpError(502, 'GitHub could not complete the query. Try again later.');
         }
@@ -42,7 +46,8 @@ export function createProvider({ token = process.env.GITHUB_TOKEN, fetcher = fet
         const now = clock(), { from, to } = bounds(year, now);
         const p = await gql(PROFILE, { login, from, to });
         const { contributionsCollection: c, ...profile } = p;
-        if (!Array.isArray(c?.contributionCalendar?.weeks))
+        const weeks = c?.contributionCalendar?.weeks;
+        if (!Array.isArray(weeks) || weeks.some(w => !Array.isArray(w?.contributionDays)))
             throw new HttpError(502, 'GitHub contribution calendar is unavailable.');
         const repos = [];
         let after = null;
@@ -62,7 +67,7 @@ export function createProvider({ token = process.env.GITHUB_TOKEN, fetcher = fet
             if (seen.size >= 100)
                 throw new HttpError(503, 'Profile exceeds the configured repository scan limit.');
         } while (after);
-        return summarize({ profile, rawDays: c.contributionCalendar.weeks.flatMap(w => w.contributionDays), repos, commitCount: c.totalCommitContributions ?? null, year, now });
+        return summarize({ profile, rawDays: weeks.flatMap(w => w.contributionDays), repos, commitCount: c.totalCommitContributions ?? null, year, now });
     }
     return async function get(login, year) {
         if (!validLogin(login) || !validYear(year, clock()))
