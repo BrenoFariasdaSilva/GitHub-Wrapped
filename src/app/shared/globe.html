@@ -1,0 +1,5 @@
+<div class="globe-wrap">
+<canvas #canvas aria-label="Interactive world globe. Drag to rotate, use arrow keys to rotate and plus or minus to zoom." tabindex="0" role="img" (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up($event)" (pointercancel)="up($event)" (wheel)="wheel($event)" (keydown)="key($event)">
+</canvas>
+<span class="globe-help">Drag to spin · + / − to zoom</span>
+</div>

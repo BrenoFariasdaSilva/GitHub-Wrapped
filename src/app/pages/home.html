@@ -1,5 +1,141 @@
+<gw-header [year]="year()" />
 <main id="main-content" class="shell home">
-  <p class="eyebrow">{{ year }} edition</p>
-  <h1>Your year in code.</h1>
-  <p>Explore your GitHub contributions as a story and shareable cards.</p>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="live-dot"></span> THE {{year()}} EDITION IS LIVE</p>
+      <h1>Your year<br>in <em>code.</em></h1>
+      <p class="hero-desc">Type a GitHub username. Replay your {{year()}} as a story: contributions, streaks, stars and languages. Then get a card to share.</p>
+      <gw-user-form [year]="year()" (submitted)="unwrap($event)" />
+      <div class="link-row">
+        <a [routerLink]="['/story',year(),'demo']" [queryParams]="{mock:1}">Watch a demo →</a>
+        <a [routerLink]="['/',year()-1]">Missed {{year()-1}}? →</a>
+      </div>
+      @if(config()?.sponsor; as sponsor) {
+        <p class="sponsor">Supported by <a [href]="sponsor.url" target="_blank" rel="noopener">{{sponsor.name}} ↗</a></p>
+      }
+    </div>
+<div class="hero-art" aria-hidden="true">
+<div class="orbit orbit-a">
+</div>
+<div class="orbit orbit-b">
+</div>
+<div class="art-card">
+<span>YOUR YEAR / {{year()}}</span>
+<strong>{{year()}}</strong>
+<div class="art-grid">@for(n of artCells;track $index) {
+<i [style.opacity]="n">
+</i>}</div>
+<div class="art-footer">THE YEAR YOU<br>KEPT SHOWING UP <b>↗</b>
+</div>
+</div>
+<span class="art-tag">CODE. BUILD. REPEAT.</span>
+</div>
+  </section>
+<section class="live-section">
+<div class="section-top">
+<div>
+<p class="eyebrow">{{year()}} / So far</p>
+<h2>
+<span class="accent">{{activity()?fmt(activity()!.total):'—'}}</span>
+<br>wraps generated.</h2>
+<p class="muted">On this installation · Public handles appear only by opt-in.</p>
+</div>
+<div class="recent">
+<span class="eyebrow">The latest 20</span>
+<div class="recent-avatars">@for(r of activity()?.recent??[];track $index) {
+<a [href]="'https://github.com/'+r.login" target="_blank" rel="noopener" [title]="'@'+r.login">
+<img [src]="'https://github.com/'+r.login+'.png?size=64'" [alt]="'@'+r.login" loading="lazy">
+</a>}
+@empty{<p class="muted small">No public wraps yet.</p>}</div>
+</div>
+</div>
+<div class="live-panel">
+<div class="live-top">
+<span class="eyebrow">
+<span class="live-dot">
+</span> Live from around the world</span>
+<div class="control-row">@for(p of periods;track p.id) {
+<button [class.selected]="period()===p.id" (click)="setPeriod(p.id)">{{p.name}}</button>}</div>
+</div>
+<div class="live-body">
+<div class="globe-side">
+<span class="globe-number">
+<b>{{activity()?.active??'—'}}</b> wraps in the last 5 min</span>
+<gw-globe [countries]="activity()?.countries??[]"/>
+</div>
+<div class="live-data">
+<div class="control-row tab-row">@for(t of tabs;track t) {
+<button [class.selected]="tab()===t" (click)="tab.set(t)">{{t}}</button>}</div>@if(liveError()) {
+<p class="muted" role="status">Live activity is temporarily unavailable.</p>}
+@else if(!activity()) {
+<p class="muted">Loading…</p>}
+@else if(tab()==='Feed'){@for(r of activity()!.recent;track $index) {
+<div class="activity-row">
+<a [routerLink]="['/profiles',r.login]" [queryParams]="{year:r.year}">&#64;{{r.login}}</a>
+<small>{{r.year}}</small>
+</div>}
+@empty{<p class="muted">No public entries yet.</p>}}
+@else{@for(row of rows();track row.name) {
+<div class="activity-row">
+<span>{{row.name}}</span>
+<div class="activity-bar">
+<i [style.width.%]="row.count/(activity()!.count||1)*100">
+</i>
+</div>
+<b>{{row.count}}</b>
+</div>}
+@empty{<p class="muted">No activity for this period.</p>}}</div>
+</div>
+<p class="small muted">Local aggregate activity · no third-party tracking.</p>
+</div>
+</section>
+<section class="featured-section">
+<div class="section-top">
+<div>
+<p class="eyebrow">Examples</p>
+<h2>Featured profiles.</h2>
+<p class="muted">Explore a year in code in four styles and five colours.</p>
+</div>
+</div>
+<div class="feature-grid">@for(f of featured;track f.login) {
+<a class="feature" [routerLink]="['/story',year(),f.login]" [queryParams]="{source:'Featured',new:1}">@if(config()?.dataAvailable&&!failedPreviews().has(f.login)) {
+<img class="feature-real" [src]="previewUrl(f)" [alt]="f.login+' GitHub Wrapped card'" loading="lazy" (error)="previewFailed(f.login)">}
+@else{<div class="feature-art" [class]="'feature-art '+f.theme">
+<span>{{year()}} / {{f.style}}</span>
+<img [src]="'https://github.com/'+f.login+'.png?size=120'" alt="" loading="lazy">
+<strong>{{f.login}}</strong>
+<div class="mini-grid">@for(n of artCells.slice(0,70);track $index) {
+<i [style.opacity]="n">
+</i>}</div>
+<span>YEAR IN CODE ↗</span>
+</div>}<div class="feature-caption">
+<b>&#64;{{f.login}}</b>
+<span>{{f.description}}</span>
+<small>{{f.style}} style</small>
+</div>
+</a>}</div>
+</section>
+<section class="compare-home">
+<div>
+<p class="eyebrow">Head to head</p>
+<h2>Code together.<br>
+<em>Compare the year.</em>
+</h2>
+<p class="muted">Put your {{year()}} next to a friend’s.</p>
+</div>
+<form (ngSubmit)="compare()" class="compare-form">
+<label class="user-input">
+<span>&#64;</span>
+<input name="a" aria-label="First GitHub username" placeholder="you" [(ngModel)]="left" required maxlength="39">
+</label>
+<span class="vs">VS</span>
+<label class="user-input">
+<span>&#64;</span>
+<input name="b" aria-label="Second GitHub username" placeholder="a-friend" [(ngModel)]="right" required maxlength="39">
+</label>
+<button class="primary" type="submit">Compare →</button>@if(compareError()) {
+<p role="alert" class="form-error">{{compareError()}}</p>}<a [routerLink]="['/compare']" [queryParams]="{mock:1,year:year()}">Try a demo comparison →</a>
+</form>
+</section>
 </main>
+<gw-footer [year]="year()" />
