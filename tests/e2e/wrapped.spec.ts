@@ -70,3 +70,58 @@ test('demo profile cards and missing-token recovery', async ({ page }) => {
     await page.getByRole('link', { name: 'Back home' }).click();
     await expect(page.getByRole('heading', { name: 'Your year in code.' })).toBeVisible();
 });
+
+test('story timing pauses on command and when hidden', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-11T12:00:00Z') });
+    await page.goto('/story/2025/demo?mock=1');
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Intro');
+    await page.clock.runFor(9_100);
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Contributions');
+    await page.getByRole('button', { name: 'Pause story' }).click();
+    await page.clock.runFor(12_000);
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Contributions');
+    await page.getByRole('button', { name: 'Play story' }).click();
+    await page.evaluate(() => {
+        Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect(page.getByRole('button', { name: 'Play story' })).toBeVisible();
+    await page.clock.runFor(12_000);
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Contributions');
+});
+
+test('story keyboard, swipe and reduced-motion controls', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/story/2025/demo?mock=1');
+    await expect(page.getByRole('button', { name: 'Play story' })).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Contributions');
+    await page.evaluate(() => {
+        const stage = document.querySelector('.story-stage')!;
+        const start = new Touch({ identifier: 1, target: stage, clientX: 280, clientY: 400 });
+        const end = new Touch({ identifier: 1, target: stage, clientX: 100, clientY: 400 });
+        stage.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, changedTouches: [start] }));
+        stage.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [end] }));
+    });
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Streak');
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Contributions');
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL('/');
+});
+
+test('late sponsor configuration keeps the card finale selected', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/api/config', async route => {
+        await gate;
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ year: 2025, dataAvailable: false, sponsor: { name: 'Test Sponsor', url: 'https://example.com' } }) });
+    });
+    await page.goto('/story/2025/demo?mock=1');
+    await page.getByRole('button', { name: 'Skip to cards' }).click();
+    release();
+    await expect(page.getByRole('button', { name: 'Sponsor', exact: true })).toBeVisible();
+    await expect(page.locator('.story-progress [aria-current]')).toHaveAttribute('aria-label', 'Cards');
+    await expect(page.locator('.story-final')).toBeVisible();
+});
