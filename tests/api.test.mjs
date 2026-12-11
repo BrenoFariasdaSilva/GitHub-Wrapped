@@ -41,3 +41,25 @@ test('cache TTL and capacity evict stale or older profiles', async () => {
     await get('alice', 2026);
     assert.equal(calls.length, 12);
 });
+test('pending cap rejects a ninth distinct request and releases slots', async () => {
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    const fetcher = async (_url, opts) => {
+        const { query } = JSON.parse(opts.body);
+        if (query.includes('query Profile')) { await gate; return response({ user }); }
+        return response({ user: { repositories: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } } } });
+    };
+    const get = createProvider({ token: 'test-token', clock, fetcher });
+    const first = Array.from({ length: 8 }, (_, i) => get(`user${i}`, 2026));
+    await assert.rejects(get('ninth', 2026), e => e instanceof HttpError && e.status === 503);
+    release();
+    await Promise.all(first);
+    assert.equal((await get('ninth', 2026)).profile.login, 'example');
+});
+test('failed requests clear pending entries for a retry', async () => {
+    let calls = 0;
+    const get = createProvider({ token: 'test-token', clock, fetcher: async () => { calls++; throw new Error('fixture failure'); } });
+    await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === 502);
+    await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === 502);
+    assert.equal(calls, 2);
+});
