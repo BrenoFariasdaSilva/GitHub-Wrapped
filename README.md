@@ -74,3 +74,16 @@ An interactive GitHub Year in Review built with Angular, featuring personalized 
 ## Introduction
 
 An independent Angular recreation of the publicly visible features of [git-wrapped.com](https://git-wrapped.com/) (2026 edition, inspected December 4, 2026). It is not the original site's source code, affiliated with GitHub, or a pixel-certified clone. The design, card art, and application implementation are original. No original analytics database, visitor data, sponsor contract, or private API has been copied.
+
+## Features
+
+- Responsive landing page, featured profiles, 2025 and arbitrary valid year links (2008 through current UTC year).
+- Timed story chapters (intro, contributions, streak, best month, best weekday, stars, languages, activity rank/power, optional sponsor, cards). Manual progress selection, pause, keyboard arrows, space, escape, touch swipe, reduced-motion preference.
+- Contribution heatmap, monthly and weekday bar charts, active days, exact streak dates, separate commit contribution count where available.
+- Public profile pages with all four card layouts (Bento, Poster, Headline, OG), five palettes, and export sizes: story 1080 × 1920, square 1080 × 1080, wide 1200 × 900, plus 1200 × 630 embed.
+- Actual PNG export using browser Canvas, local SVG rendering without cross-origin images, live SVG README/HTML embeds, clipboard and native sharing where supported.
+- Side-by-side comparison with four metric categories, ties, per-profile heatmaps and direct story links.
+- Interactive geographic globe (drag, keyboard rotation, Ctrl/Cmd + scroll zoom), local analytics by country, source, device and public recent feed. Period filters and 15-second refresh. Country markers require a trusted proxy; unknown countries are not guessed.
+- Optional sponsor page and story placement. No original sponsor logos or live sponsor service included.
+- Explicit error states; pagination, request coalescing, bounded TTL cache, timeouts and rate limiting.
+- No Angular UI library or chart dependency; all components are standalone, loaded via Angular Router. Backend uses Node's standard library.
