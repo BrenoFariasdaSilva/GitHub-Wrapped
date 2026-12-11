@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProvider, HttpError } from '../server/github.mjs';
 import { createActivity } from '../server/activity.mjs';
-import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
+import { createApp } from '../server/index.mjs';
+import { demoStats } from '../shared/stats.mjs';
+import { mkdtempSync, rmSync, mkdirSync, writeFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const now = new Date('2026-12-04T20:00:00Z');
@@ -147,3 +149,119 @@ test('activity does not count a wrap when persistence fails', () => {
         rmSync(dir, { recursive: true, force: true });
     }
 });
+async function withServer(fn, options = {}) {
+    const dir = mkdtempSync(join(tmpdir(), 'wrapped-web-'));
+    writeFileSync(join(dir, 'index.html'), '<html>Angular fixture</html>');
+    const provider = async (login, year) => {
+        if (login === 'missing') throw new HttpError(404, 'GitHub user not found.');
+        return { ...demoStats(year, 0, now), demo: false, profile: { ...user, login, contributionsCollection: undefined } };
+    };
+    const app = createApp({ root: dir, provider, clock, activity: createActivity({ clock: () => now.getTime() }), ...options });
+    await new Promise(resolve => app.listen(0, '127.0.0.1', resolve));
+    try {
+        await fn(`http://127.0.0.1:${app.address().port}`, dir);
+    } finally {
+        await new Promise(resolve => app.close(resolve));
+        rmSync(dir, { recursive: true, force: true });
+    }
+}
+test('HTTP health and static routes use safe status, MIME and deep links', () => withServer(async base => {
+    const health = await fetch(base + '/api/health');
+    assert.equal(health.status, 200);
+    assert.deepEqual(await health.json(), { ok: true });
+    assert.match(await (await fetch(base + '/profiles/example')).text(), /Angular fixture/);
+    assert.equal((await fetch(base + '/missing.js')).status, 404);
+    assert.equal((await fetch(base + '/index.html', { method: 'HEAD' })).status, 200);
+    assert.equal((await fetch(base + '/', { method: 'POST' })).status, 405);
+    assert.equal((await fetch(base + '/api/unknown')).status, 404);
+}));
+test('HTTP config, real fixture and demo validate login and year', () => withServer(async base => {
+    const config = await (await fetch(base + '/api/config')).json();
+    assert.equal(config.year, 2026);
+    const stats = await (await fetch(base + '/api/stats?username=example&year=2026')).json();
+    assert.equal(stats.profile.login, 'example');
+    assert.equal(stats.demo, false);
+    assert.equal((await (await fetch(base + '/api/demo?year=2026')).json()).demo, true);
+    assert.equal((await fetch(base + '/api/stats?username=missing')).status, 404);
+    assert.equal((await fetch(base + '/api/stats?username=bad%20name')).status, 400);
+    assert.equal((await fetch(base + '/api/stats?username=example&year=3000')).status, 400);
+    assert.equal((await fetch(base + '/api/demo?year=3000')).status, 400);
+}));
+test('HTTP activity records verified wraps with explicit public-feed consent', () => withServer(async base => {
+    const post = input => fetch(base + '/api/activity', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
+    assert.equal((await post({ login: 'example', year: 2026, publicFeed: false })).status, 201);
+    assert.equal((await post({ login: 'example', year: 2026, publicFeed: true })).status, 201);
+    assert.equal((await post({ login: 'missing', year: 2026, publicFeed: true })).status, 404);
+    assert.equal((await post({ login: 'example', year: 2026 })).status, 400);
+    const activity = await (await fetch(base + '/api/activity?period=1d')).json();
+    assert.equal(activity.total, 2);
+    assert.equal(activity.recent.length, 1);
+    assert.equal(activity.recent[0].login, 'example');
+    assert.deepEqual(activity.countries, [{ name: 'Unknown', count: 2 }]);
+}));
+test('HTTP activity rejects non-JSON, malformed and oversized bodies', () => withServer(async base => {
+    const post = (body, type = 'application/json') => fetch(base + '/api/activity', { method: 'POST', headers: { 'content-type': type }, body });
+    assert.equal((await post('{}', 'text/plain')).status, 415);
+    assert.equal((await post('{}', 'application/json-malformed')).status, 415);
+    assert.equal((await post('{')).status, 400);
+    assert.equal((await post(' '.repeat(4097))).status, 413);
+    assert.equal((await post(JSON.stringify({ login: 'example', year: 2026, publicFeed: 'yes' }))).status, 400);
+}));
+test('HTTP real-data route reports unavailable credentials without exposing one', () => withServer(async base => {
+    const response = await fetch(base + '/api/stats?username=example&year=2026');
+    assert.equal(response.status, 503);
+    const body = await response.text();
+    assert.doesNotMatch(body, /test-token|Bearer|GITHUB_TOKEN=/);
+}, { provider: createProvider({ token: '' }) }));
+test('HTTP card and compatibility routes serve validated SVG', () => withServer(async base => {
+    const card = await fetch(base + '/api/github/wrapped-card?username=example&year=2026&theme=0');
+    assert.equal(card.status, 200);
+    assert.match(card.headers.get('content-type'), /image\/svg\+xml/);
+    assert.match(card.headers.get('cache-control'), /max-age=900/);
+    assert.match(await card.text(), /width="1200" height="630"/);
+    assert.equal((await fetch(base + '/api/card?username=example&style=bad')).status, 400);
+    assert.equal((await fetch(base + '/api/card?username=example&theme=unknown')).status, 400);
+    assert.equal((await fetch(base + '/api/card?username=example&size=bad')).status, 400);
+}));
+test('HTTP static routes reject hidden files, symlinks and malformed paths', () => withServer(async (base, dir) => {
+    const outside = mkdtempSync(join(tmpdir(), 'wrapped-outside-'));
+    try {
+        writeFileSync(join(dir, '.env'), 'LOCAL_TEST_MARKER');
+        writeFileSync(join(outside, 'private.txt'), 'OUTSIDE_TEST_MARKER');
+        symlinkSync(join(outside, 'private.txt'), join(dir, 'link.txt'));
+        assert.equal((await fetch(base + '/.env')).status, 403);
+        assert.equal((await fetch(base + '/link.txt')).status, 403);
+        assert.equal((await fetch(base + '/%zz')).status, 400);
+        assert.equal((await fetch(base + '/api/%zz')).status, 404);
+    } finally {
+        rmSync(outside, { recursive: true, force: true });
+    }
+}));
+test('HTTP rate limiting uses the socket address, not forwarded headers', () => withServer(async base => {
+    for (let i = 0; i < 60; i++) {
+        const response = await fetch(base + '/api/demo?year=2026', { headers: { 'x-forwarded-for': `fake-${i}` } });
+        assert.equal(response.status, 200);
+        await response.arrayBuffer();
+    }
+    assert.equal((await fetch(base + '/api/demo?year=2026')).status, 429);
+    assert.equal((await fetch(base + '/api/health')).status, 200);
+}));
+test('HTTP static route reports a missing build as not found', () => withServer(async (base, dir) => {
+    rmSync(dir, { recursive: true, force: true });
+    assert.equal((await fetch(base + '/')).status, 404);
+}));
+test('HTTP config accepts only credential-free HTTPS sponsor URLs', () => withServer(async base => {
+    const oldName = process.env.SPONSOR_NAME, oldUrl = process.env.SPONSOR_URL;
+    try {
+        process.env.SPONSOR_NAME = 'Example sponsor';
+        for (const url of ['javascript:alert(1)', 'http://example.com', 'https://user:secret@example.com', 'invalid']) {
+            process.env.SPONSOR_URL = url;
+            assert.equal((await (await fetch(base + '/api/config')).json()).sponsor, null);
+        }
+        process.env.SPONSOR_URL = 'https://example.com/sponsor';
+        assert.deepEqual((await (await fetch(base + '/api/config')).json()).sponsor, { name: 'Example sponsor', url: 'https://example.com/sponsor' });
+    } finally {
+        if (oldName === undefined) delete process.env.SPONSOR_NAME; else process.env.SPONSOR_NAME = oldName;
+        if (oldUrl === undefined) delete process.env.SPONSOR_URL; else process.env.SPONSOR_URL = oldUrl;
+    }
+}));
