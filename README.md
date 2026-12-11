@@ -107,3 +107,19 @@ Requires Node.js **22.12+** (or Node 20.19+/24+), npm, and an internet connectio
    git clone https://github.com/BrenoFariasdaSilva/GitHub-Wrapped.git
    cd GitHub-Wrapped
    ```
+
+## Installation
+
+### Dependencies
+
+1. Install the project dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create the local environment configuration:
+
+   ```bash
+   cp .env.example .env
+   ```
