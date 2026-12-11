@@ -33,7 +33,11 @@ export class StoryPage implements OnInit, OnDestroy {
     chapters = computed(() => ['Intro', 'Contributions', 'Streak', 'Best month', 'Best day', 'Stars', 'Languages', 'Power', ...(this.config()?.sponsor ? ['Sponsor'] : []), 'Cards']);
     last = computed(() => this.chapters().length - 1);
     streakDots = computed(() => Array.from({ length: Math.min(this.stats()?.longestStreak ?? 0, 90) }));
-    ngOnInit() { this.sub = combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([p, q]) => { this.year.set(parseYear(p.get('year'))); this.login.set(p.get('username') ?? q.get('u') ?? ''); void this.load(q.get('mock') === '1', q.get('new') === '1', q.get('feed') === '1'); }); void this.api.config().then(c => this.config.set(c)).catch(() => { }); this.interval = setInterval(() => this.tick(), 80); }
+    ngOnInit() { this.sub = combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([p, q]) => { this.year.set(parseYear(p.get('year'))); this.login.set(p.get('username') ?? q.get('u') ?? ''); void this.load(q.get('mock') === '1', q.get('new') === '1', q.get('feed') === '1'); }); void this.api.config().then(c => {
+        const onCards = !!this.stats() && this.step() === this.last();
+        this.config.set(c);
+        if (onCards) this.go(this.last());
+    }).catch(() => { }); this.interval = setInterval(() => this.tick(), 80); }
     ngOnDestroy() { this.generation++; this.sub?.unsubscribe(); clearInterval(this.interval); }
     retry() { const q = this.route.snapshot.queryParamMap; void this.load(q.get('mock') === '1', q.get('new') === '1', q.get('feed') === '1'); }
     async load(mock: boolean, record: boolean, feed: boolean) { const id = ++this.generation; this.loading.set(true); this.error.set(''); this.stats.set(null); this.go(0); try {
