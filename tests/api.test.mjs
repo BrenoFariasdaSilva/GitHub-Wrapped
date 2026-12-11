@@ -250,3 +250,18 @@ test('HTTP static route reports a missing build as not found', () => withServer(
     rmSync(dir, { recursive: true, force: true });
     assert.equal((await fetch(base + '/')).status, 404);
 }));
+test('HTTP config accepts only credential-free HTTPS sponsor URLs', () => withServer(async base => {
+    const oldName = process.env.SPONSOR_NAME, oldUrl = process.env.SPONSOR_URL;
+    try {
+        process.env.SPONSOR_NAME = 'Example sponsor';
+        for (const url of ['javascript:alert(1)', 'http://example.com', 'https://user:secret@example.com', 'invalid']) {
+            process.env.SPONSOR_URL = url;
+            assert.equal((await (await fetch(base + '/api/config')).json()).sponsor, null);
+        }
+        process.env.SPONSOR_URL = 'https://example.com/sponsor';
+        assert.deepEqual((await (await fetch(base + '/api/config')).json()).sponsor, { name: 'Example sponsor', url: 'https://example.com/sponsor' });
+    } finally {
+        if (oldName === undefined) delete process.env.SPONSOR_NAME; else process.env.SPONSOR_NAME = oldName;
+        if (oldUrl === undefined) delete process.env.SPONSOR_URL; else process.env.SPONSOR_URL = oldUrl;
+    }
+}));

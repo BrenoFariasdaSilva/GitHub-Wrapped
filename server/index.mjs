@@ -23,7 +23,10 @@ export function createApp({ provider = createProvider(), activity = createActivi
     };
     const sponsor = () => {
         const name = process.env.SPONSOR_NAME, raw = process.env.SPONSOR_URL;
-        try { return name && new URL(raw).protocol === 'https:' ? { name, url: raw } : null; }
+        try {
+            const parsed = new URL(raw);
+            return name && parsed.protocol === 'https:' && parsed.hostname && !parsed.username && !parsed.password ? { name, url: raw } : null;
+        }
         catch { return null; }
     };
     const rate = req => {
