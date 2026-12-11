@@ -33,6 +33,7 @@ An interactive GitHub Year in Review built with Angular, featuring personalized 
 [![Merged PRs](https://img.shields.io/github/issues-search/BrenoFariasdaSilva/GitHub-Wrapped?query=is%3Apr%20is%3Amerged&label=merged%20PRs&color=blue)](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/pulls?q=is%3Apr+is%3Amerged)
 ![Purpose](https://img.shields.io/badge/Purpose-GitHub%20Year%20in%20Review-6f42c1)
 ![Workflow](https://img.shields.io/badge/Workflow-Conventional%20Commits-227c4a)
+![wakatime](https://wakatime.com/badge/github/BrenoFariasdaSilva/GitHub-Wrapped.svg)
 
 ![Angular](https://img.shields.io/badge/Angular-20.3-DD0031?logo=angular&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
@@ -40,7 +41,6 @@ An interactive GitHub Year in Review built with Angular, featuring personalized 
 ![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-Browser%20Tests-2EAD33)
-![wakatime](https://wakatime.com/badge/github/BrenoFariasdaSilva/GitHub-Wrapped.svg)
 
 </div>
 
