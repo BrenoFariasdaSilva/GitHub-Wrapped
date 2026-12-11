@@ -88,7 +88,11 @@ export function createApp({ provider = createProvider(), activity = createActivi
             }
             if (pathname.startsWith('/api/')) throw new HttpError(404, 'API route not found.');
             if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'Method not allowed.');
-            const decoded = decodeURIComponent(pathname);
+            let decoded;
+            try { decoded = decodeURIComponent(pathname); }
+            catch { throw new HttpError(400, 'Invalid path.'); }
+            if (decoded.split('/').some(segment => segment.startsWith('.'))) throw new HttpError(403, 'Forbidden.');
+            if (!existsSync(root)) throw new HttpError(404, 'Build the Angular app with npm run build, or use npm start in development.');
             const base = realpathSync(root);
             const candidate = resolve(base, '.' + decoded);
             if (candidate !== base && !candidate.startsWith(base + sep)) throw new HttpError(403, 'Forbidden.');

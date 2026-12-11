@@ -4,7 +4,7 @@ import { createProvider, HttpError } from '../server/github.mjs';
 import { createActivity } from '../server/activity.mjs';
 import { createApp } from '../server/index.mjs';
 import { demoStats } from '../shared/stats.mjs';
-import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, mkdirSync, writeFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const now = new Date('2026-12-04T20:00:00Z');
@@ -215,4 +215,27 @@ test('HTTP card and compatibility routes serve validated SVG', () => withServer(
     assert.equal((await fetch(base + '/api/card?username=example&style=bad')).status, 400);
     assert.equal((await fetch(base + '/api/card?username=example&theme=unknown')).status, 400);
     assert.equal((await fetch(base + '/api/card?username=example&size=bad')).status, 400);
+}));
+test('HTTP static routes reject hidden files, symlinks and malformed paths', () => withServer(async (base, dir) => {
+    const outside = mkdtempSync(join(tmpdir(), 'wrapped-outside-'));
+    try {
+        writeFileSync(join(dir, '.env'), 'LOCAL_TEST_MARKER');
+        writeFileSync(join(outside, 'private.txt'), 'OUTSIDE_TEST_MARKER');
+        symlinkSync(join(outside, 'private.txt'), join(dir, 'link.txt'));
+        assert.equal((await fetch(base + '/.env')).status, 403);
+        assert.equal((await fetch(base + '/link.txt')).status, 403);
+        assert.equal((await fetch(base + '/%zz')).status, 400);
+        assert.equal((await fetch(base + '/api/%zz')).status, 404);
+    } finally {
+        rmSync(outside, { recursive: true, force: true });
+    }
+}));
+test('HTTP rate limiting uses the socket address, not forwarded headers', () => withServer(async base => {
+    for (let i = 0; i < 60; i++) {
+        const response = await fetch(base + '/api/demo?year=2026', { headers: { 'x-forwarded-for': `fake-${i}` } });
+        assert.equal(response.status, 200);
+        await response.arrayBuffer();
+    }
+    assert.equal((await fetch(base + '/api/demo?year=2026')).status, 429);
+    assert.equal((await fetch(base + '/api/health')).status, 200);
 }));
