@@ -155,3 +155,12 @@ npm run start:api        # Node API only
 npx playwright install chromium
 npm run test:e2e         # Desktop + mobile Chromium browser tests
 ```
+
+### Docker
+
+```bash
+docker build -t git-wrapped-angular .
+docker run --rm -p 3000:3000 --env-file .env -v wrapped-data:/app/data git-wrapped-angular
+```
+
+For public deployment, serve behind HTTPS and a reverse proxy, restrict the token, and provide persistent writable `DATA_DIR` if needed. The default development proxy expects the API at `localhost:3000`; if you change `PORT`, update `proxy.conf.json` accordingly. The Node API and static UI can be served on the same origin in production. The local rate limiter uses connection IP temporarily in memory (not persisted); behind a proxy, configure per-client rate limiting at that trusted proxy. The JSON analytics store is intended for one Node instance, not concurrent multi-instance writes; use a database for multi-instance deployments. No server-side account/session system or actual sponsor-payment flow is included.
