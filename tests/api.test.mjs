@@ -156,7 +156,7 @@ async function withServer(fn) {
         if (login === 'missing') throw new HttpError(404, 'GitHub user not found.');
         return { ...demoStats(year, 0, now), demo: false, profile: { ...user, login, contributionsCollection: undefined } };
     };
-    const app = createApp({ root: dir, provider, clock });
+    const app = createApp({ root: dir, provider, clock, activity: createActivity({ clock: () => now.getTime() }) });
     await new Promise(resolve => app.listen(0, '127.0.0.1', resolve));
     try {
         await fn(`http://127.0.0.1:${app.address().port}`, dir);
@@ -186,4 +186,23 @@ test('HTTP config, real fixture and demo validate login and year', () => withSer
     assert.equal((await fetch(base + '/api/stats?username=bad%20name')).status, 400);
     assert.equal((await fetch(base + '/api/stats?username=example&year=3000')).status, 400);
     assert.equal((await fetch(base + '/api/demo?year=3000')).status, 400);
+}));
+test('HTTP activity records verified wraps with explicit public-feed consent', () => withServer(async base => {
+    const post = input => fetch(base + '/api/activity', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
+    assert.equal((await post({ login: 'example', year: 2026, publicFeed: false })).status, 201);
+    assert.equal((await post({ login: 'example', year: 2026, publicFeed: true })).status, 201);
+    assert.equal((await post({ login: 'missing', year: 2026, publicFeed: true })).status, 404);
+    assert.equal((await post({ login: 'example', year: 2026 })).status, 400);
+    const activity = await (await fetch(base + '/api/activity?period=1d')).json();
+    assert.equal(activity.total, 2);
+    assert.equal(activity.recent.length, 1);
+    assert.equal(activity.recent[0].login, 'example');
+    assert.deepEqual(activity.countries, [{ name: 'Unknown', count: 2 }]);
+}));
+test('HTTP activity rejects non-JSON, malformed and oversized bodies', () => withServer(async base => {
+    const post = (body, type = 'application/json') => fetch(base + '/api/activity', { method: 'POST', headers: { 'content-type': type }, body });
+    assert.equal((await post('{}', 'text/plain')).status, 415);
+    assert.equal((await post('{')).status, 400);
+    assert.equal((await post(' '.repeat(4097))).status, 413);
+    assert.equal((await post(JSON.stringify({ login: 'example', year: 2026, publicFeed: 'yes' }))).status, 400);
 }));

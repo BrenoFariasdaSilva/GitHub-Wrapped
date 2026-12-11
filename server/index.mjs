@@ -3,11 +3,12 @@ import { createReadStream, existsSync, realpathSync, statSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createProvider, HttpError } from './github.mjs';
+import { createActivity } from './activity.mjs';
 import { validLogin, validYear, demoStats } from '../shared/stats.mjs';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 
-export function createApp({ provider = createProvider(), root = resolve('dist/git-wrapped/browser'), clock = () => new Date() } = {}) {
+export function createApp({ provider = createProvider(), activity = createActivity({ directory: process.env.DATA_DIR || '' }), root = resolve('dist/git-wrapped/browser'), clock = () => new Date() } = {}) {
     const limits = new Map();
     const json = (res, status, data) => {
         res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -32,6 +33,18 @@ export function createApp({ provider = createProvider(), root = resolve('dist/gi
         if (!value || value.until < now) { value = { until: now + 60000, count: 0 }; limits.set(key, value); }
         if (++value.count > 60) throw new HttpError(429, 'Too many requests. Try again in a minute.');
     };
+    const body = async req => {
+        if (!String(req.headers['content-type'] ?? '').toLowerCase().startsWith('application/json')) throw new HttpError(415, 'Expected JSON.');
+        const chunks = [];
+        let bytes = 0;
+        for await (const chunk of req) {
+            bytes += chunk.length;
+            if (bytes > 4096) throw new HttpError(413, 'Request too large.');
+            chunks.push(chunk);
+        }
+        try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); }
+        catch { throw new HttpError(400, 'Invalid JSON.'); }
+    };
     return createServer(async (req, res) => {
         res.setHeader('X-Content-Type-Options', 'nosniff');
         res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -50,6 +63,16 @@ export function createApp({ provider = createProvider(), root = resolve('dist/gi
                 const year = Number(url.searchParams.get('year') ?? clock().getUTCFullYear());
                 if (!validYear(year, clock())) throw new HttpError(400, 'Invalid year.');
                 return json(res, 200, demoStats(year, url.searchParams.get('variant') === '1' ? 1 : 0, clock()));
+            }
+            if (pathname === '/api/activity' && req.method === 'GET') return json(res, 200, activity.snapshot(url.searchParams.get('period') ?? '7d'));
+            if (pathname === '/api/activity' && req.method === 'POST') {
+                const input = await body(req);
+                if (!input || !validLogin(input.login) || !validYear(input.year, clock()) || typeof input.publicFeed !== 'boolean') throw new HttpError(400, 'Invalid activity.');
+                const verified = await provider(input.login, input.year);
+                const agent = String(req.headers['user-agent'] ?? '');
+                const header = process.env.COUNTRY_HEADER?.toLowerCase();
+                activity.record({ login: verified.profile.login, year: input.year, publicFeed: input.publicFeed, source: input.source, device: agent ? /mobile|android|iphone/i.test(agent) ? 'Mobile' : 'Desktop' : 'Unknown', country: header ? String(req.headers[header] ?? 'Unknown') : 'Unknown' });
+                return json(res, 201, { ok: true });
             }
             if (pathname.startsWith('/api/')) throw new HttpError(404, 'API route not found.');
             if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'Method not allowed.');
