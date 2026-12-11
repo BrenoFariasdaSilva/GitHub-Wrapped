@@ -1,0 +1,112 @@
+<gw-header [year]="year()"/>
+<main id="main-content" class="shell profile-page">@if(loading()) {
+<section class="loading-state" role="status">
+<span class="spinner">
+</span>
+<h1>Loading the year in code.</h1>
+</section>}
+@else if(error()) {
+<section class="loading-state">
+<h1>Profile unavailable.</h1>
+<p role="alert">{{error()}}</p>
+<button class="primary" (click)="load()">Retry</button>
+<a class="secondary" routerLink="/">Back home</a>
+</section>}
+@else{@if(stats();as s) {
+<section class="profile-hero">
+<div class="profile-id">@if(s.profile.avatarUrl) {
+<img [src]="s.profile.avatarUrl" [alt]="s.profile.login+' avatar'">}
+@else{<span class="avatar-fallback">GW</span>}<div>
+<p class="eyebrow">GitHub Wrapped {{s.year}}
+@if(s.demo){· DEMO}</p>
+<h1>&#64;{{s.profile.login}}<br>
+<em>in code.</em>
+</h1>
+<p class="muted">{{s.rank}} (estimated) · {{s.power}} · {{s.languages[0]?.name??'No language data'}}</p>
+</div>
+</div>
+<div class="metric-grid">
+<div>
+<span>Contributions</span>
+<b>{{compact(s.total)}}</b>
+</div>
+<div>
+<span>Longest streak</span>
+<b>{{s.longestStreak}}d</b>
+</div>
+<div>
+<span>Stars</span>
+<b>{{compact(s.stars)}}</b>
+</div>
+<div>
+<span>Best month</span>
+<b>{{s.bestMonth.name.slice(0,3)}}</b>
+</div>
+</div>
+<div class="link-row">
+<a class="primary" [routerLink]="['/story',s.year,s.profile.login]" [queryParams]="s.demo?{mock:1}:{}">Watch &#64;{{s.profile.login}}’s story →</a>@if(!s.demo) {
+<a class="secondary" [href]="s.profile.url" target="_blank" rel="noopener">GitHub profile ↗</a>}</div>
+</section>
+<gw-cards [stats]="s"/>
+<section class="detail-section">
+<p class="eyebrow">The numbers</p>
+<h2>{{s.profile.name||s.profile.login}}’s {{s.year}} on GitHub.</h2>
+<gw-heatmap [days]="s.days" [label]="fmt(s.total)+' contributions in '+s.year"/>
+<div class="detail-grid">
+<dl>
+<div>
+<dt>Contributions</dt>
+<dd>{{fmt(s.total)}} ({{s.average.toFixed(1)}} a day)</dd>
+</div>
+<div>
+<dt>Commit contributions</dt>
+<dd>{{s.commitCount===null?'Unavailable':fmt(s.commitCount)}}</dd>
+</div>
+<div>
+<dt>Longest streak</dt>
+<dd>{{s.longestStreak}} days @if(s.streakStart) {
+<small>{{s.streakStart}} → {{s.streakEnd}}</small>}</dd>
+</div>
+<div>
+<dt>Active days</dt>
+<dd>{{s.activeDays}} / {{s.days.length}}</dd>
+</div>
+<div>
+<dt>Best month</dt>
+<dd>{{s.bestMonth.name}} ({{fmt(s.bestMonth.count)}})</dd>
+</div>
+<div>
+<dt>Peak weekday</dt>
+<dd>{{s.bestDay.name}} ({{fmt(s.bestDay.count)}})</dd>
+</div>
+<div>
+<dt>Repository stars (current)</dt>
+<dd>{{fmt(s.stars)}}</dd>
+</div>
+<div>
+<dt>Estimated activity rank</dt>
+<dd>{{s.rank}} · {{s.power}}</dd>
+</div>
+</dl>
+<div>
+<h3>Month by month</h3>
+<gw-bars [items]="s.months" [peak]="s.bestMonth.name"/>
+<h3>Top languages</h3>
+<div class="language-list">@for(l of s.languages;track l.name) {
+<div>
+<span>{{l.name}}</span>
+<b>{{l.percent}}%</b>
+<i [style.width.%]="l.percent" [style.background]="l.color">
+</i>
+</div>}
+@empty{<p class="muted">No public language data.</p>}</div>
+</div>
+</div>
+<p class="muted small">Activity through {{s.asOf}} UTC. Current repository stars and language bytes are not historical snapshots. Rankings are illustrative.</p>
+</section>
+<section class="cta">
+<h2>Get your own {{s.year}} in code.</h2>
+<gw-user-form [year]="s.year" (submitted)="unwrap($event)"/>
+</section>
+}}</main>
+<gw-footer [year]="year()"/>

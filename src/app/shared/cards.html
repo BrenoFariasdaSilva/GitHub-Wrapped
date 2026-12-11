@@ -1,0 +1,52 @@
+<section class="card-studio">
+  <div class="section-top">
+    <div>
+      <p class="eyebrow">Make it yours</p>
+      <h2>Download the cards.</h2>
+      <p class="muted">Four layouts. Five colours. Three sizes.</p>
+    </div>
+  </div>
+  <div class="control-row" aria-label="Card size">
+    @for(option of sizes; track option.id) {
+      <button [class.selected]="size()===option.id" [attr.aria-pressed]="size()===option.id" (click)="size.set(option.id)">{{option.name}} <small>{{option.ratio}}</small></button>
+    }
+  </div>
+  <p class="muted small">{{dimensions().width}} × {{dimensions().height}} px</p>
+  <div class="control-row themes" aria-label="Card colour">
+    @for(option of themes; track option.id) {
+      <button [class.selected]="theme()===option.id" [attr.aria-pressed]="theme()===option.id" (click)="theme.set(option.id)">
+        <span class="swatch" [style.background]="option.accent"></span>{{option.name}}
+      </button>
+    }
+  </div>
+  <div class="cards-grid">
+    @for(card of cards(); track card.style) {
+      <article class="card-option">
+        <div class="card-preview"><img [src]="card.url" [alt]="card.style+' card for '+stats().profile.login" [style.aspect-ratio]="dimensions().width+'/'+dimensions().height"></div>
+        <div class="card-controls">
+          <span class="capitalize">{{card.style}} · {{themeName()}}</span>
+          <button class="small-button" (click)="download(card.style)" [disabled]="busy()!==''">{{busy()===card.style?'Preparing…':'PNG ↓'}}</button>
+        </div>
+      </article>
+    }
+  </div>
+@if(!stats().demo) {
+<section class="embed-panel">
+<h3>Embed it anywhere.</h3>
+<p class="muted">A live card for your GitHub README, blog or portfolio.</p>
+<img class="embed-preview" [src]="embedPreview()" alt="Wide Git Wrapped embed preview">
+<div class="control-row">@for(k of embedKinds;track k) {
+<button [class.selected]="embedKind()===k" (click)="embedKind.set(k)">{{k}}</button>}</div>
+<div class="code-row">
+<code>{{embedCode()}}</code>
+<button class="small-button" (click)="copy(embedCode())">Copy</button>
+</div>
+<div class="link-row">
+<button class="secondary" (click)="download('bento','embed')">Download 1200 × 630 PNG ↓</button>
+<button class="secondary" (click)="copy(shareUrl())">Copy profile link</button>
+<button class="secondary" (click)="share()">Share ↗</button>
+</div>
+</section>}
+@else{<p class="muted">Demo cards contain synthetic activity. Public embeds are available for real profiles.</p>}
+  <p class="status-text" role="status" aria-live="polite">{{status()}}</p>
+</section>
