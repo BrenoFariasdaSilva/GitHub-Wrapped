@@ -1,0 +1,66 @@
+<gw-header [year]="year()"/>
+<main id="main-content" class="shell compare-page">
+<p class="eyebrow">Head to head / {{year()}}</p>
+<h1>Two devs.<br>
+<em>One year.</em>
+</h1>
+<form class="compare-inputs" (ngSubmit)="submit()">
+<label class="user-input">
+<span>&#64;</span>
+<input name="left" aria-label="First GitHub username" [(ngModel)]="left" required maxlength="39">
+</label>
+<span class="vs">VS</span>
+<label class="user-input">
+<span>&#64;</span>
+<input name="right" aria-label="Second GitHub username" [(ngModel)]="right" required maxlength="39">
+</label>
+<label class="year-select">Year <select name="year" [(ngModel)]="selectedYear">@for(y of years;track y) {
+<option [ngValue]="y">{{y}}</option>}</select>
+</label>
+<button class="primary" type="submit">Compare →</button>
+</form>
+<a [routerLink]="['/compare']" [queryParams]="{mock:1,year:year()}">Try demo comparison →</a>@if(error()) {
+<p class="form-error" role="alert">{{error()}}</p>}
+@if(loading()) {
+<div class="loading-state" role="status">
+<span class="spinner">
+</span>
+<h2>Reading both profiles…</h2>
+</div>}
+@if(pair();as p) {
+<section class="duel">@if(p[0].demo) {
+<p class="demo-notice">Demo comparison · both profiles use synthetic data</p>}<div class="duel-header">@for(s of p;track $index) {
+<div>@if(s.profile.avatarUrl) {
+<img [src]="s.profile.avatarUrl" alt="">}
+@else{<span class="avatar-fallback">{{$index+1}}</span>}<h2>&#64;{{s.profile.login}}</h2>
+<p class="muted">{{s.power}}</p>
+</div>}</div>
+<div class="duel-score">
+<strong>{{score()[0]}}</strong>
+<span>Metric wins<br>
+<small>{{score()[2]}} tied</small>
+</span>
+<strong>{{score()[1]}}</strong>
+</div>@for(r of rows();track r.name) {
+<div class="duel-row">
+<b [class.winner]="r.a>r.b">{{fmt(r.a)}}</b>
+<span>{{r.name}}</span>
+<b [class.winner]="r.b>r.a">{{fmt(r.b)}}</b>
+<div class="duel-track">
+<i [style.width.%]="r.a+r.b?r.a/(r.a+r.b)*100:50">
+</i>
+<i [style.width.%]="r.a+r.b?r.b/(r.a+r.b)*100:50">
+</i>
+</div>
+</div>}<div class="duel-calendars">@for(s of p;track $index) {
+<div>
+<h3>&#64;{{s.profile.login}}</h3>
+<gw-heatmap [days]="s.days" [label]="fmt(s.total)+' contributions'"/>
+<p class="muted">Top language: {{s.languages[0]?.name??'—'}}</p>
+<a class="secondary" [routerLink]="['/story',s.year,s.profile.login]" [queryParams]="s.demo?{mock:1,variant:$index}:{}">Watch story →</a>
+</div>}</div>
+<p class="small muted">A friendly comparison, not a measure of developer ability. Stars are current totals; contributions include more than commits.</p>
+<button class="secondary" (click)="share()">Copy comparison link</button>
+<p role="status">{{status()}}</p>
+</section>}</main>
+<gw-footer [year]="year()"/>
