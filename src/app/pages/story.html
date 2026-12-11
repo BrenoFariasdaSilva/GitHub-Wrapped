@@ -1,0 +1,120 @@
+<main id="main-content" class="story-page" [class.final-page]="stats()&&step()===last()">
+<header class="story-header">
+<a routerLink="/" class="brand">
+<span class="brand-mark">⌘</span> GitHub Wrapped <b>{{year()}}</b>
+</a>
+<div class="story-actions">@if(stats()&&step()!==last()) {
+<button class="small-button" (click)="toggle()" [attr.aria-label]="paused()?'Play story':'Pause story'">{{paused()?'▶ Play':'Ⅱ Pause'}}</button>
+<button class="small-button" (click)="go(last())">Skip to cards →</button>}<a class="small-button" routerLink="/" aria-label="Close story">✕</a>
+</div>
+</header>@if(loading()) {
+<section class="loading-state" role="status">
+<span class="spinner">
+</span>
+<h1>Unwrapping your year.</h1>
+<p class="muted">Reading GitHub activity for &#64;{{login()}}…</p>
+</section>}
+@else if(error()) {
+<section class="loading-state">
+<p class="eyebrow">Could not unwrap</p>
+<h1>Something went wrong.</h1>
+<p role="alert">{{error()}}</p>
+<div class="link-row">
+<button class="primary" (click)="retry()">Retry →</button>
+<a class="secondary" routerLink="/">Try another username</a>
+<a class="secondary" [routerLink]="['/story',year(),'demo']" [queryParams]="{mock:1}">Watch demo</a>
+</div>
+</section>}
+@else{@if(stats();as s) {
+<div class="story-progress" aria-label="Story progress">@for(chapter of chapters();track chapter;let i=$index) {
+<button [attr.aria-label]="chapter" [attr.aria-current]="step()===i?'step':null" (click)="go(i)">
+<i [style.width.%]="i<step()?100:i===step()?progress():0">
+</i>
+</button>}</div>@if(s.demo) {
+<div class="demo-notice">Demo · synthetic data, not an actual GitHub profile</div>}
+@if(step()===last()) {
+<div class="story-final shell">
+<p class="eyebrow">{{s.year}} / THE TAKEAWAY</p>
+<h1>That was your<br>
+<em>year in code.</em>
+</h1>
+<p class="muted">&#64;{{s.profile.login}} · {{fmt(s.total)}} contributions · {{s.longestStreak}}-day streak</p>
+<gw-cards [stats]="s"/>
+<div class="link-row">
+<button class="secondary" (click)="go(0)">↺ Replay</button>@if(!s.demo) {
+<a class="secondary" [routerLink]="['/profiles',s.profile.login]" [queryParams]="{year:s.year}">Public profile →</a>}<a class="primary" routerLink="/">Unwrap another year →</a>
+</div>
+</div>}
+@else{<div class="story-stage" [attr.data-chapter]="chapters()[step()]" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">@for(chapterIndex of [step()];track chapterIndex) {
+<div class="stage-inner" [attr.data-step]="chapterIndex">
+<span class="chapter-number">0{{step()+1}} / 0{{chapters().length}}</span>@switch(chapters()[step()]){@case('Intro') {
+<div class="intro-avatar">@if(s.profile.avatarUrl) {
+<img [src]="s.profile.avatarUrl" alt="">}
+@else{<span>GW</span>}</div>
+<p class="eyebrow">&#64;{{s.profile.login}}</p>
+<h1>Your {{s.year}}<br>in <em>code.</em>
+</h1>
+<p class="story-caption">Every contribution tells a story. Here’s yours.</p>}
+@case('Contributions') {
+<p class="eyebrow">The work you put in</p>
+<h1 class="huge">{{fmt(s.total)}}</h1>
+<h2>contributions.</h2>
+<p class="story-caption">{{s.average.toFixed(1)}} per calendar day · {{s.activeDays}} active days @if(s.commitCount!==null){· {{fmt(s.commitCount)}} commit contributions}</p>
+<gw-heatmap [days]="s.days" [label]="fmt(s.total)+' contributions in '+s.year"/>}
+@case('Streak') {
+<p class="eyebrow">Consistency is a superpower</p>
+<h1 class="huge">{{s.longestStreak}}<span class="huge-unit">d</span>
+</h1>
+<h2>without a break.</h2>
+<p class="story-caption">{{s.streakStart??'No active days'}}
+@if(s.streakEnd){→ {{s.streakEnd}}}</p>
+<div class="streak-dots">@for(i of streakDots();track $index) {
+<span>
+</span>}</div>}
+@case('Best month') {
+<p class="eyebrow">Your most productive month</p>
+<h1>{{s.bestMonth.name}}<em>.</em>
+</h1>
+<p class="story-caption">{{fmt(s.bestMonth.count)}} contributions</p>
+<gw-bars [items]="s.months" [peak]="s.bestMonth.name"/>}
+@case('Best day') {
+<p class="eyebrow">Your peak performance day</p>
+<h1>{{s.bestDay.name}}<em>.</em>
+</h1>
+<p class="story-caption">{{fmt(s.bestDay.count)}} contributions across the year</p>
+<gw-bars [items]="s.weekdays" [peak]="s.bestDay.name"/>}
+@case('Stars') {
+<p class="eyebrow">The community showed up, too</p>
+<span class="star-art" aria-hidden="true">✳</span>
+<h1 class="huge">{{fmt(s.stars)}}</h1>
+<h2>repository stars.</h2>
+<p class="story-caption">Current total across {{s.repositories}} public owned repositories, not stars gained in {{s.year}}.</p>}
+@case('Languages') {
+<p class="eyebrow">Your coding vocabulary</p>
+<h1>{{s.languages[0]?.name??'No language data'}}<em>.</em>
+</h1>
+<div class="language-list">@for(l of s.languages;track l.name) {
+<div>
+<span>{{l.name}}</span>
+<b>{{l.percent}}%</b>
+<i [style.width.%]="l.percent" [style.background]="l.color">
+</i>
+</div>}
+@empty{<p>No public repository language information.</p>}</div>
+<p class="story-caption">By current code bytes in owned public repositories.</p>}
+@case('Power') {
+<p class="eyebrow">Your developer power level</p>
+<h1>{{s.power}}<em>.</em>
+</h1>
+<span class="rank-pill">{{s.rank}} · estimate</span>
+<p class="story-caption">A playful activity tier, not a verified global ranking.</p>}
+@case('Sponsor') {
+<p class="eyebrow">Supported by</p>
+<h1>{{config()?.sponsor?.name}}</h1>
+<a class="primary" [href]="config()?.sponsor?.url" target="_blank" rel="noopener">Learn more ↗</a>}}</div>}<button class="story-arrow prev" [disabled]="step()===0" (click)="go(step()-1)" aria-label="Previous chapter">←</button>
+<button class="story-arrow next" (click)="go(step()+1)" aria-label="Next chapter">→</button>
+</div>
+<footer class="story-footer">
+<span>← → Navigate · Space pause · Esc exit</span>
+<span>{{chapters()[step()]}} / {{step()+1}} of {{chapters().length}}</span>
+</footer>}}}</main>
