@@ -1,6 +1,6 @@
 <div align="center">
   
-# [disk-perf-git-and-pnpm.](https://github.com/BrenoFariasdaSilva/disk-perf-git-and-pnpm) <img src="https://github.com/BrenoFariasdaSilva/disk-perf-git-and-pnpm/blob/d4173c3b2249a77b6b1a223b86e801ea2042eddc/.assets/Icons/GitHub%20Colored%20Icon.svg"  width="3%" height="3%">
+# [GitHub-Wrapped.](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped) <img src="https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/blob/d4173c3b2249a77b6b1a223b86e801ea2042eddc/.assets/Icons/GitHub%20Colored%20Icon.svg"  width="3%" height="3%">
 
 </div>
 
@@ -16,22 +16,22 @@ Project-Description.
 
 <div align="center">
 
-![GitHub Code Size in Bytes](https://img.shields.io/github/languages/code-size/BrenoFariasdaSilva/disk-perf-git-and-pnpm)
-![GitHub Commits](https://img.shields.io/github/commit-activity/t/BrenoFariasdaSilva/disk-perf-git-and-pnpm/main)
-![GitHub Last Commit](https://img.shields.io/github/last-commit/BrenoFariasdaSilva/disk-perf-git-and-pnpm)
-![GitHub Forks](https://img.shields.io/github/forks/BrenoFariasdaSilva/disk-perf-git-and-pnpm)
-![GitHub Language Count](https://img.shields.io/github/languages/count/BrenoFariasdaSilva/disk-perf-git-and-pnpm)
-![GitHub License](https://img.shields.io/github/license/BrenoFariasdaSilva/disk-perf-git-and-pnpm)
-![GitHub Stars](https://img.shields.io/github/stars/BrenoFariasdaSilva/disk-perf-git-and-pnpm)
-![GitHub Contributors](https://img.shields.io/github/contributors/BrenoFariasdaSilva/disk-perf-git-and-pnpm)
-![GitHub Created At](https://img.shields.io/github/created-at/BrenoFariasdaSilva/disk-perf-git-and-pnpm)
-![wakatime](https://wakatime.com/badge/github/BrenoFariasdaSilva/disk-perf-git-and-pnpm.svg)
-[![Open Issues](https://img.shields.io/github/issues/BrenoFariasdaSilva/disk-perf-git-and-pnpm)](https://github.com/BrenoFariasdaSilva/disk-perf-git-and-pnpm/issues)
-[![Closed Issues](https://img.shields.io/github/issues-closed/BrenoFariasdaSilva/disk-perf-git-and-pnpm)](https://github.com/BrenoFariasdaSilva/disk-perf-git-and-pnpm/issues?q=is%3Aissue+is%3Aclosed)
-[![Open Pull Requests](https://img.shields.io/github/issues-pr/BrenoFariasdaSilva/disk-perf-git-and-pnpm)](https://github.com/BrenoFariasdaSilva/disk-perf-git-and-pnpm/pulls)
-[![Closed Pull Requests](https://img.shields.io/github/issues-pr-closed/BrenoFariasdaSilva/disk-perf-git-and-pnpm)](https://github.com/BrenoFariasdaSilva/disk-perf-git-and-pnpm/pulls?q=is%3Apr+is%3Aclosed)
-[![Monthly Commits](https://img.shields.io/github/commit-activity/m/BrenoFariasdaSilva/disk-perf-git-and-pnpm/main)](https://github.com/BrenoFariasdaSilva/disk-perf-git-and-pnpm/commits)
-[![Merged PRs](https://img.shields.io/github/issues-search/BrenoFariasdaSilva/disk-perf-git-and-pnpm?query=is%3Apr%20is%3Amerged&label=merged%20PRs&color=blue)](https://github.com/BrenoFariasdaSilva/disk-perf-git-and-pnpm/pulls?q=is%3Apr+is%3Amerged)
+![GitHub Code Size in Bytes](https://img.shields.io/github/languages/code-size/BrenoFariasdaSilva/GitHub-Wrapped)
+![GitHub Commits](https://img.shields.io/github/commit-activity/t/BrenoFariasdaSilva/GitHub-Wrapped/main)
+![GitHub Last Commit](https://img.shields.io/github/last-commit/BrenoFariasdaSilva/GitHub-Wrapped)
+![GitHub Forks](https://img.shields.io/github/forks/BrenoFariasdaSilva/GitHub-Wrapped)
+![GitHub Language Count](https://img.shields.io/github/languages/count/BrenoFariasdaSilva/GitHub-Wrapped)
+![GitHub License](https://img.shields.io/github/license/BrenoFariasdaSilva/GitHub-Wrapped)
+![GitHub Stars](https://img.shields.io/github/stars/BrenoFariasdaSilva/GitHub-Wrapped)
+![GitHub Contributors](https://img.shields.io/github/contributors/BrenoFariasdaSilva/GitHub-Wrapped)
+![GitHub Created At](https://img.shields.io/github/created-at/BrenoFariasdaSilva/GitHub-Wrapped)
+![wakatime](https://wakatime.com/badge/github/BrenoFariasdaSilva/GitHub-Wrapped.svg)
+[![Open Issues](https://img.shields.io/github/issues/BrenoFariasdaSilva/GitHub-Wrapped)](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/issues)
+[![Closed Issues](https://img.shields.io/github/issues-closed/BrenoFariasdaSilva/GitHub-Wrapped)](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/issues?q=is%3Aissue+is%3Aclosed)
+[![Open Pull Requests](https://img.shields.io/github/issues-pr/BrenoFariasdaSilva/GitHub-Wrapped)](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/pulls)
+[![Closed Pull Requests](https://img.shields.io/github/issues-pr-closed/BrenoFariasdaSilva/GitHub-Wrapped)](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/pulls?q=is%3Apr+is%3Aclosed)
+[![Monthly Commits](https://img.shields.io/github/commit-activity/m/BrenoFariasdaSilva/GitHub-Wrapped/main)](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/commits)
+[![Merged PRs](https://img.shields.io/github/issues-search/BrenoFariasdaSilva/GitHub-Wrapped?query=is%3Apr%20is%3Amerged&label=merged%20PRs&color=blue)](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/pulls?q=is%3Apr+is%3Amerged)
 ![Purpose](https://img.shields.io/badge/Purpose-Repository%20Template-6f42c1)
 ![Workflow](https://img.shields.io/badge/Workflow-Conventional%20Commits-227c4a)
 ![Repobeats Statistics](https://repobeats.axiom.co/api/embed/99e6a2b22a10761a0a76c4341de8018a42f0206e.svg)
@@ -39,7 +39,7 @@ Project-Description.
 </div>
 
 ## Table of Contents
-- [disk-perf-git-and-pnpm. ](#disk-perf-git-and-pnpm-)
+- [GitHub-Wrapped. ](#github-wrapped-)
   - [Table of Contents](#table-of-contents)
   - [Introduction](#introduction)
   - [Requirements](#requirements)
@@ -72,8 +72,8 @@ Bullet points of the requirements.
 1. Clone the repository with the following command:
 
    ```bash
-   git clone https://github.com/BrenoFariasdaSilva/disk-perf-git-and-pnpm.git
-   cd disk-perf-git-and-pnpm
+   git clone https://github.com/BrenoFariasdaSilva/GitHub-Wrapped.git
+   cd GitHub-Wrapped
    ```
 
 ## Installation:
@@ -113,7 +113,7 @@ Bullet points of the requirements.
 
 ### Dataset - Optional
 
-1. Download the dataset from [WEBSITE-HERE]() and place it in this project directory `(/disk-perf-git-and-pnpm)` and run the following command:
+1. Download the dataset from [WEBSITE-HERE]() and place it in this project directory `(/GitHub-Wrapped)` and run the following command:
 
    ```bash
    make dataset
@@ -133,14 +133,14 @@ Discuss the results obtained in the project.
 
 ## How to Cite?
 
-If you use the disk-perf-git-and-pnpm in your research, please cite it using the following BibTeX entry:
+If you use the GitHub-Wrapped in your research, please cite it using the following BibTeX entry:
 
 ```
-@misc{softwaredisk-perf-git-and-pnpm:2024,
-  title = {disk-perf-git-and-pnpm: Project-Description},
+@misc{softwareGitHub-Wrapped:2024,
+  title = {GitHub-Wrapped: Project-Description},
   author = {Breno Farias da Silva},
   year = {2026},
-  howpublished = {https://github.com/BrenoFariasdaSilva/disk-perf-git-and-pnpm},
+  howpublished = {https://github.com/BrenoFariasdaSilva/GitHub-Wrapped},
   note = {Accessed on December 11, 2026}
 }
 ```
