@@ -247,3 +247,21 @@ dd small{display:block;font-weight:400;color:var(--muted);margin-top:5px}
 .embed-panel{padding:15px}
 .heat-cells{gap:1.5px}
 }
+@media(max-width:850px){
+.story-page{padding:0 16px}
+.story-stage{padding:25px 40px;min-height:60vh}
+.story-final{width:100%}
+.story-header .brand{font-size:.8rem}
+.story-actions .small-button{font-size:.68rem;padding:6px 8px}
+.story-header .brand-mark{width:24px;height:24px;font-size:16px}
+}
+@media(max-width:520px){
+.story-stage{padding:24px 30px}
+.story-arrow{width:32px;height:32px}
+.stage-inner h1{font-size:clamp(2.7rem,11vw,4rem)}
+.stage-inner .huge{font-size:clamp(3.4rem,16vw,5.8rem)}
+.story-caption{font-size:.94rem}
+.story-footer{font-size:.62rem}
+.story-actions .small-button:nth-child(2){max-width:96px}
+.story-header .brand b{display:none}
+}
