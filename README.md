@@ -34,7 +34,7 @@ Project-Description.
 [![Merged PRs](https://img.shields.io/github/issues-search/BrenoFariasdaSilva/disk-perf-git-and-pnpm?query=is%3Apr%20is%3Amerged&label=merged%20PRs&color=blue)](https://github.com/BrenoFariasdaSilva/disk-perf-git-and-pnpm/pulls?q=is%3Apr+is%3Amerged)
 ![Purpose](https://img.shields.io/badge/Purpose-Repository%20Template-6f42c1)
 ![Workflow](https://img.shields.io/badge/Workflow-Conventional%20Commits-227c4a)
-![Repobeats Statistics](https://repobeats.axiom.co/api/embed/c36c20e25527ac26cdc37e52e5e2335a58f758c8.svg)
+![Repobeats Statistics](https://repobeats.axiom.co/api/embed/a1880faa1f6b00f0196c7e62788ef7161683878f.svg)
 
 </div>
 
