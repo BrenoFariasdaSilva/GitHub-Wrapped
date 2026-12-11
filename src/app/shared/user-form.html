@@ -1,0 +1,10 @@
+<form class="user-form" (ngSubmit)="submit()">
+<div class="user-input">
+<span aria-hidden="true">&#64;</span>
+<input type="text" name="username" aria-label="GitHub username" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="39" placeholder="github-username" [(ngModel)]="username" (ngModelChange)="error.set('')" required>
+</div>
+<button class="primary" type="submit">Unwrap {{year()}} <span aria-hidden="true">→</span>
+</button>
+</form>@if(error()) {
+<p class="form-error" role="alert">{{error()}}</p>}<label class="privacy-check">
+<input type="checkbox" [(ngModel)]="publicFeed"> Include my searched username in the public recent-wraps feed</label>
