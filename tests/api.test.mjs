@@ -74,3 +74,14 @@ test('invalid contribution days and commit totals return safe 502 errors', async
         await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === 502);
     }
 });
+test('missing data is upstream failure while an explicit null user is not found', async () => {
+    for (const [body, status] of [
+        ['{}', 502],
+        [JSON.stringify({ data: {} }), 502],
+        [JSON.stringify({ data: { user: 'invalid' } }), 502],
+        [JSON.stringify({ data: { user: null } }), 404]
+    ]) {
+        const get = createProvider({ token: 'test-token', clock, fetcher: async () => new Response(body) });
+        await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === status);
+    }
+});

@@ -36,8 +36,12 @@ export function createProvider({ token = process.env.GITHUB_TOKEN, fetcher = fet
                 throw new HttpError(404, 'GitHub user not found.');
             throw new HttpError(502, 'GitHub could not complete the query. Try again later.');
         }
-        if (!body.data?.user)
+        if (!body.data || typeof body.data !== 'object' || Array.isArray(body.data) || !('user' in body.data))
+            throw new HttpError(502, 'GitHub returned invalid data.');
+        if (body.data.user === null)
             throw new HttpError(404, 'GitHub user not found.');
+        if (!body.data.user || typeof body.data.user !== 'object' || Array.isArray(body.data.user))
+            throw new HttpError(502, 'GitHub returned invalid data.');
         return body.data.user;
     }
     async function load(login, year) {
