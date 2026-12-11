@@ -23,8 +23,12 @@
     @for(card of cards(); track card.style) {
       <article class="card-option">
         <div class="card-preview"><img [src]="card.url" [alt]="card.style+' card for '+stats().profile.login" [style.aspect-ratio]="dimensions().width+'/'+dimensions().height"></div>
-        <div class="card-controls"><span class="capitalize">{{card.style}} · {{themeName()}}</span></div>
+        <div class="card-controls">
+          <span class="capitalize">{{card.style}} · {{themeName()}}</span>
+          <button class="small-button" (click)="download(card.style)" [disabled]="busy()!==''">{{busy()===card.style?'Preparing…':'PNG ↓'}}</button>
+        </div>
       </article>
     }
   </div>
+  <p class="status-text" role="status" aria-live="polite">{{status()}}</p>
 </section>
