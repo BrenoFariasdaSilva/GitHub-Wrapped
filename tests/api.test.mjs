@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProvider, HttpError } from '../server/github.mjs';
+import { createActivity } from '../server/activity.mjs';
+import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 const now = new Date('2026-12-04T20:00:00Z');
 const clock = () => now;
 const user = { login: 'example', name: 'Example', avatarUrl: '', url: 'https://github.com/example', bio: null, contributionsCollection: { totalCommitContributions: 2, contributionCalendar: { weeks: [{ contributionDays: [{ date: '2026-01-01', contributionCount: 3 }] }] } } };
@@ -83,5 +87,63 @@ test('missing data is upstream failure while an explicit null user is not found'
     ]) {
         const get = createProvider({ token: 'test-token', clock, fetcher: async () => new Response(body) });
         await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === status);
+    }
+});
+test('activity respects opt-in, filters dates and persists', () => { const dir = mkdtempSync(join(tmpdir(), 'wrapped-test-')); try {
+    let time = now.getTime();
+    const a = createActivity({ directory: dir, clock: () => time });
+    a.record({ login: 'hidden', year: 2026, publicFeed: false, device: 'Mobile', country: 'BR' });
+    a.record({ login: 'shown', year: 2026, publicFeed: true, source: 'Featured' });
+    assert.equal(a.snapshot('1d').count, 2);
+    assert.equal(a.snapshot().recent.length, 1);
+    assert.equal(a.snapshot().recent[0].login, 'shown');
+    assert.equal(a.snapshot().active, 2);
+    time += 2 * 86400000;
+    assert.equal(a.snapshot('1d').count, 0);
+    assert.equal(a.snapshot('7d').count, 2);
+    assert.equal(createActivity({ directory: dir, clock: () => time }).snapshot().total, 2);
+}
+finally {
+    rmSync(dir, { recursive: true, force: true });
+} });
+test('activity groups period counts and normalizes untrusted dimensions', () => {
+    let time = now.getTime();
+    const activity = createActivity({ clock: () => time });
+    activity.record({ login: 'alice', year: 2026, publicFeed: true, device: 'Mobile', source: 'Shared link', country: 'BR' });
+    time += 2 * 86400000;
+    activity.record({ login: 'bad login', year: 2026, publicFeed: true, device: 'Tablet', source: 'Forged', country: 'BRA' });
+    const daily = activity.snapshot('1d');
+    assert.equal(daily.count, 1);
+    assert.deepEqual(daily.devices, [{ name: 'Unknown', count: 1 }]);
+    assert.deepEqual(daily.sources, [{ name: 'Direct', count: 1 }]);
+    assert.deepEqual(daily.countries, [{ name: 'Unknown', count: 1 }]);
+    assert.equal(daily.recent.length, 1);
+    assert.equal(daily.recent[0].login, 'alice');
+    const weekly = activity.snapshot('7d');
+    assert.equal(weekly.count, 2);
+    assert.deepEqual(weekly.countries, [{ name: 'BR', count: 1 }, { name: 'Unknown', count: 1 }]);
+    assert.equal(weekly.active, 1);
+});
+test('activity caps retained events and prunes after thirty days', () => {
+    let time = now.getTime();
+    const activity = createActivity({ clock: () => time });
+    for (let i = 0; i < 20005; i++) activity.record({ year: 2026, publicFeed: false });
+    assert.equal(activity.snapshot('30d').count, 20000);
+    assert.equal(activity.snapshot().total, 20005);
+    time += 31 * 86400000;
+    const expired = activity.snapshot('30d');
+    assert.equal(expired.count, 0);
+    assert.equal(expired.total, 20005);
+});
+test('activity does not count a wrap when persistence fails', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'wrapped-failure-'));
+    try {
+        const activity = createActivity({ directory: dir, clock: () => now.getTime() });
+        mkdirSync(join(dir, 'activity.json.tmp'));
+        assert.throws(() => activity.record({ login: 'alice', year: 2026, publicFeed: true }));
+        assert.equal(activity.snapshot().total, 0);
+        assert.equal(activity.snapshot().count, 0);
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
     }
 });
