@@ -224,7 +224,7 @@ tests/              Node tests + Playwright browser tests
 ## Results and Validation
 
 - At the December 11, 2026 integration checkpoint (`2fd6389`), the committed `package-lock.json` installed with `npm ci`; 51 Node tests, the TypeScript check, Angular AOT build, 26 desktop/mobile Chromium tests, and the Docker image build passed in GitHub Actions. A separate local container smoke test confirmed non-root runtime and health, demo, and deep-link routes. All 80 layout/theme/size SVG cards were decoded and rasterized to PNG at their native dimensions during integration.
-- These automated checks use fixtures or demo data. CI does not run live GitHub integration; real-account statistics, stories, comparisons, and cards require a separate bounded check using a public-data-only `GITHUB_TOKEN` in the ignored local `.env`. Run the commands above to validate a new checkout.
+- These automated checks use fixtures or demo data. CI does not run live GitHub integration. A December 11 follow-up with a public-data-only token verified 2025 and 2026 statistics for two public accounts, direct GraphQL commit and public-repository counts, a live story and comparison, SVG card output, and a 1080 × 1920 browser PNG export. Run the commands above to validate a new checkout; use a public-data-only `GITHUB_TOKEN` in the ignored local `.env` for live checks.
 - The original site was inspected through its public landing page, public profile pages, guide, and API source; client-rendered animation pixels could not be inspected directly. This is a feature-oriented reimplementation, not a verified pixel-perfect clone.
 
 ## How to Cite?
