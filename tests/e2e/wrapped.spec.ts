@@ -169,3 +169,42 @@ test('comparison counts equal metrics as ties', async ({ page, request }) => {
     await expect(page.locator('.duel-score small')).toHaveText('4 tied');
     await expect(page.locator('.duel-row .winner')).toHaveCount(0);
 });
+
+test('late comparison responses cannot replace a newer pair', async ({ page, request }) => {
+    const stats = await (await request.get('/api/demo?year=2025')).json();
+    stats.demo = false;
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/api/stats?*', async route => {
+        const login = new URL(route.request().url()).searchParams.get('username');
+        if (login === 'alice' || login === 'bob') await gate;
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...stats, profile: { ...stats.profile, login, name: login } }) });
+    });
+    await page.goto('/compare?a=alice&b=bob&year=2025');
+    await page.getByRole('textbox', { name: 'First GitHub username' }).fill('charlie');
+    await page.getByRole('textbox', { name: 'Second GitHub username' }).fill('dave');
+    await page.getByRole('button', { name: 'Compare →' }).click();
+    await expect(page.getByRole('heading', { level: 2, name: '@charlie' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: '@dave' })).toBeVisible();
+    const oldResponses = Promise.all(['alice', 'bob'].map(login => page.waitForResponse(r => new URL(r.url()).searchParams.get('username') === login)));
+    release();
+    await oldResponses;
+    await expect(page.getByRole('heading', { level: 2, name: '@alice' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 2, name: '@bob' })).toHaveCount(0);
+});
+
+test('compatibility story routes and successful pages avoid browser errors', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    await page.goto('/2025?u=demo&mock=1');
+    await expect(page).toHaveURL(/\/story\/2025\/demo\?mock=1/);
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Intro');
+    await page.goto('/2025/demo?mock=1');
+    await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Intro');
+    await page.goto('/profiles/demo?mock=1&year=2025');
+    await expect(page.locator('.card-preview img')).toHaveCount(4);
+    await page.goto('/compare?mock=1&year=2025');
+    await expect(page.locator('.duel-row')).toHaveCount(4);
+    expect(errors).toEqual([]);
+});
