@@ -197,3 +197,16 @@ tests/              Node tests + Playwright browser tests
 | `/compare?a=octocat&b=torvalds&year=2025` | Compare two users |
 | `/compare?mock=1&year=2025` | Synthetic comparison |
 | `/guide`, `/github-wrapped-2026`, `/sponsor` | Information |
+
+### API
+
+| Method and path | Purpose |
+| --- | --- |
+| GET `/api/health` | Liveness |
+| GET `/api/config` | Current year and optional public sponsor metadata |
+| GET `/api/stats?username=octocat&year=2025` | Computed statistics; public-data token required |
+| GET `/api/demo?year=2025&variant=1` | Deterministic demo |
+| GET `/api/card?username=octocat&year=2025&style=bento&theme=festival&size=embed` | Live SVG card |
+| GET `/api/github/wrapped-card?...` | Compatibility alias (SVG, not the original image API) |
+| GET `/api/activity?period=7d` | Aggregated local wrap activity (1d, 7d, 30d) |
+| POST `/api/activity` | Register a successfully loaded public user with explicit feed opt-in |
