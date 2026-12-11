@@ -10,7 +10,7 @@ export const STYLES = ['bento', 'poster', 'headline', 'og'];
 export const SIZES = [{ id: 'story', name: 'Story', ratio: '9:16', width: 1080, height: 1920 }, { id: 'square', name: 'Square', ratio: '1:1', width: 1080, height: 1080 }, { id: 'wide', name: 'Wide', ratio: '4:3', width: 1200, height: 900 }, { id: 'embed', name: 'Embed', ratio: '40:21', width: 1200, height: 630 }];
 export const escapeXml = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
 const pick = (list, key, def) => list.find(x => x.id === key) ?? list[def];
-const initials = (s) => (s.profile.name || s.profile.login).split(/[\s-]+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'G';
+const initials = (s) => (s.profile.name || s.profile.login).split(/[\s-]+/).map(w => Array.from(w)[0]).slice(0, 2).join('').toUpperCase() || 'G';
 const trim = (s, n) => String(s).length > n ? String(s).slice(0, n - 1) + '…' : String(s);
 export function cardSvg(s, style = 'bento', theme = 'festival', size = 'story') {
     const t = pick(THEMES, theme, 0), dims = pick(SIZES, size, 0), W = dims.width, H = dims.height;
