@@ -34,3 +34,39 @@ test('comparison demo and direct link to second variant', async ({ page }) => {
 });
 test('invalid username handled locally', async ({ page }) => { await page.goto('/2025'); await page.getByRole('textbox', { name: 'GitHub username', exact: true }).fill('a b'); await page.getByRole('button', { name: 'Unwrap 2025' }).click(); await expect(page.getByRole('alert')).toContainText('valid GitHub username'); });
 test('API error rendered with retry and demo path', async ({ page }) => { await page.route('**/api/stats?*', route => route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: 'GitHub user not found.' }) })); await page.goto('/story/2025/missing'); await expect(page.getByRole('alert')).toHaveText('GitHub user not found.'); await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible(); });
+
+test('dashboard controls, featured cards and information routes', async ({ page }) => {
+    await page.goto('/2025');
+    await expect(page.locator('.feature-grid .feature')).toHaveCount(6);
+    await page.getByRole('button', { name: 'Today' }).click();
+    await expect(page.getByRole('button', { name: 'Today' })).toHaveClass(/selected/);
+    await page.getByRole('button', { name: 'Feed', exact: true }).click();
+    await expect(page.getByText('No public entries yet.')).toBeVisible();
+    const globe = page.getByRole('img', { name: /Interactive world globe/ });
+    await globe.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('+');
+    await expect(globe).toBeFocused();
+    await page.goto('/guide');
+    await expect(page.getByRole('heading', { name: 'What’s in your Wrapped?' })).toBeVisible();
+    await page.goto('/github-wrapped-2026');
+    await expect(page.getByRole('heading', { name: 'What’s in your Wrapped?' })).toBeVisible();
+    await page.goto('/sponsor');
+    await expect(page.getByText('No sponsorship is configured', { exact: false })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('demo profile cards and missing-token recovery', async ({ page }) => {
+    await page.goto('/profiles/demo?mock=1&year=2025');
+    await expect(page.getByRole('heading', { name: '@demo in code.' })).toBeVisible();
+    await expect(page.locator('.card-preview img')).toHaveCount(4);
+    await page.getByRole('button', { name: 'Wide 4:3' }).click();
+    await expect(page.getByText('1200 × 900 px')).toBeVisible();
+    await expect(page.locator('.embed-panel')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.goto('/profiles/example');
+    await expect(page.getByRole('alert')).toContainText('GITHUB_TOKEN');
+    await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+    await page.getByRole('link', { name: 'Back home' }).click();
+    await expect(page.getByRole('heading', { name: 'Your year in code.' })).toBeVisible();
+});
