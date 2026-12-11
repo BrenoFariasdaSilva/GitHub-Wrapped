@@ -1,0 +1,36 @@
+import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+test('home, demo story, navigation, card options and PNG export', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/2025');
+    await expect(page.getByRole('heading', { name: 'Your year in code.' })).toBeVisible();
+    await page.getByRole('link', { name: 'Watch a demo' }).click();
+    await expect(page.getByText('Demo · synthetic data')).toBeVisible();
+    await page.getByRole('button', { name: 'Next chapter' }).click();
+    await expect(page.getByRole('heading', { name: 'contributions.' })).toBeVisible();
+    await page.getByRole('button', { name: 'Skip to cards' }).click();
+    await expect(page.getByRole('heading', { name: 'Download the cards.' })).toBeVisible();
+    await expect(page.locator('.card-preview img')).toHaveCount(4);
+    await page.getByRole('button', { name: 'Square 1:1' }).click();
+    await page.getByRole('button', { name: 'Graphite', exact: true }).click();
+    const event = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'PNG ↓', exact: true }).first().click();
+    const download = await event;
+    expect(download.suggestedFilename()).toContain('square.png');
+    const path = await download.path();
+    expect(path).not.toBeNull();
+    const data = await readFile(path!);
+    expect(data.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(data.readUInt32BE(16)).toBe(1080);
+    expect(data.readUInt32BE(20)).toBe(1080);
+});
+test('comparison demo and direct link to second variant', async ({ page }) => {
+    await page.goto('/compare?mock=1&year=2025');
+    await expect(page.getByRole('heading', { level: 2, name: '@demo', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: '@demo-friend', exact: true })).toBeVisible();
+    await expect(page.getByText('Longest streak (days)')).toBeVisible();
+    await page.getByRole('link', { name: 'Watch story' }).last().click();
+    await expect(page.locator('.story-stage .eyebrow')).toHaveText('@demo-friend');
+});
+test('invalid username handled locally', async ({ page }) => { await page.goto('/2025'); await page.getByRole('textbox', { name: 'GitHub username', exact: true }).fill('a b'); await page.getByRole('button', { name: 'Unwrap 2025' }).click(); await expect(page.getByRole('alert')).toContainText('valid GitHub username'); });
+test('API error rendered with retry and demo path', async ({ page }) => { await page.route('**/api/stats?*', route => route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: 'GitHub user not found.' }) })); await page.goto('/story/2025/missing'); await expect(page.getByRole('alert')).toHaveText('GitHub user not found.'); await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible(); });
