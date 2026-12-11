@@ -131,3 +131,15 @@ Requires Node.js **22.12+** (or Node 20.19+/24+), npm, and an internet connectio
 3. Restart `npm start`, enter any public GitHub username, and choose a year. End users do not authenticate.
 
 The original reference also has a public [MIT-licensed API repository](https://github.com/gabriel-pineda/git-wrapped-api); this project uses an independently implemented GitHub GraphQL provider and does not depend on that site's deployed API.
+
+## Usage
+
+### Run the Application
+
+In order to run the project, run the following command:
+
+```bash
+npm start
+```
+
+Open <http://localhost:4200>. The local API listens on port 3000; the Angular development server proxies `/api/**`. The **Watch a demo** link and demo comparison work without a GitHub token. No actual GitHub data is simulated or substituted when an API request fails.
