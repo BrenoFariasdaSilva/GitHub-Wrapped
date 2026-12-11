@@ -70,3 +70,7 @@ An interactive GitHub Year in Review built with Angular, featuring personalized 
   - [Attribution](#attribution)
   - [License](#license)
     - [Apache License 2.0](#apache-license-20)
+
+## Introduction
+
+An independent Angular recreation of the publicly visible features of [git-wrapped.com](https://git-wrapped.com/) (2026 edition, inspected December 4, 2026). It is not the original site's source code, affiliated with GitHub, or a pixel-certified clone. The design, card art, and application implementation are original. No original analytics database, visitor data, sponsor contract, or private API has been copied.
