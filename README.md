@@ -1,6 +1,6 @@
 <div align="center">
   
-# [GitHub-Wrapped](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped)
+# [GitHub-Wrapped](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped) <img src="https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/blob/d4173c3b2249a77b6b1a223b86e801ea2042eddc/.assets/Icons/GitHub%20Colored%20Icon.svg"  width="3%" height="3%">
 
 </div>
 
@@ -45,7 +45,7 @@ An interactive GitHub Year in Review built with Angular, featuring personalized 
 </div>
 
 ## Table of Contents
-- [GitHub-Wrapped](#github-wrapped)
+- [GitHub-Wrapped ](#github-wrapped-)
   - [Table of Contents](#table-of-contents)
   - [Introduction](#introduction)
   - [Features](#features)
