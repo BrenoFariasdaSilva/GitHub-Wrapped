@@ -16,3 +16,28 @@ test('GitHub error paths never expose token or upstream details', async () => { 
 } });
 test('malformed GraphQL envelopes and calendar weeks map to safe 502 errors', async () => { const badBodies = ['null', '[]', JSON.stringify({ errors: [null] }), JSON.stringify({ errors: 'bad' })]; for (const body of badBodies) { const get = createProvider({ token: 'test-token', clock, fetcher: async () => new Response(body) }); await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === 502); } const malformed = { ...user, contributionsCollection: { ...user.contributionsCollection, contributionCalendar: { weeks: [null] } } }; const get = createProvider({ token: 'test-token', clock, fetcher: async () => response({ user: malformed }) }); await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === 502); });
 test('non-Response fetch results map to safe 502 errors', async () => { const get = createProvider({ token: 'test-token', clock, fetcher: async () => null }); await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === 502); });
+test('repeated cursors and the repository page cap stop pagination', async () => {
+    const makeFetcher = (cursor) => async (_url, opts) => {
+        const { query } = JSON.parse(opts.body);
+        if (query.includes('query Profile')) return response({ user });
+        return response({ user: { repositories: { nodes: [], pageInfo: { hasNextPage: true, endCursor: cursor() } } } });
+    };
+    const repeated = createProvider({ token: 'test-token', clock, fetcher: makeFetcher(() => 'same') });
+    await assert.rejects(repeated('example', 2026), e => e instanceof HttpError && e.status === 502);
+    let pages = 0;
+    const capped = createProvider({ token: 'test-token', clock, fetcher: makeFetcher(() => `page-${++pages}`) });
+    await assert.rejects(capped('example', 2026), e => e instanceof HttpError && e.status === 503);
+    assert.equal(pages, 100);
+});
+test('cache TTL and capacity evict stale or older profiles', async () => {
+    const { fetcher, calls } = fakeGitHub();
+    let time = now.getTime();
+    const get = createProvider({ token: 'test-token', fetcher, clock: () => new Date(time), ttl: 1000, maxCache: 1 });
+    await get('alice', 2026);
+    await get('bob', 2026);
+    await get('alice', 2026);
+    assert.equal(calls.length, 9);
+    time += 1001;
+    await get('alice', 2026);
+    assert.equal(calls.length, 12);
+});
