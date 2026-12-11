@@ -1,0 +1,15 @@
+<gw-header [year]="year()"/>
+<main id="main-content" class="shell compare-page">
+  <h1>Compare two GitHub profiles.</h1>
+  <form (ngSubmit)="submit()">
+    <input name="left" aria-label="First GitHub username" [(ngModel)]="left" required maxlength="39">
+    <input name="right" aria-label="Second GitHub username" [(ngModel)]="right" required maxlength="39">
+    <select name="year" aria-label="Year" [(ngModel)]="selectedYear">@for(y of years;track y){<option [ngValue]="y">{{y}}</option>}</select>
+    <button type="submit">Compare</button>
+  </form>
+  <a [routerLink]="['/compare']" [queryParams]="{mock:1,year:year()}">Try demo comparison</a>
+  @if(error()) {<p role="alert">{{error()}}</p>}
+  @if(loading()) {<p role="status">Reading both profiles…</p>}
+  @if(pair();as p) {<section><h2>&#64;{{p[0].profile.login}} vs &#64;{{p[1].profile.login}}</h2></section>}
+</main>
+<gw-footer [year]="year()"/>
