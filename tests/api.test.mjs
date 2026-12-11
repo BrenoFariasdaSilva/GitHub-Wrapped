@@ -206,3 +206,13 @@ test('HTTP activity rejects non-JSON, malformed and oversized bodies', () => wit
     assert.equal((await post(' '.repeat(4097))).status, 413);
     assert.equal((await post(JSON.stringify({ login: 'example', year: 2026, publicFeed: 'yes' }))).status, 400);
 }));
+test('HTTP card and compatibility routes serve validated SVG', () => withServer(async base => {
+    const card = await fetch(base + '/api/github/wrapped-card?username=example&year=2026&theme=0');
+    assert.equal(card.status, 200);
+    assert.match(card.headers.get('content-type'), /image\/svg\+xml/);
+    assert.match(card.headers.get('cache-control'), /max-age=900/);
+    assert.match(await card.text(), /width="1200" height="630"/);
+    assert.equal((await fetch(base + '/api/card?username=example&style=bad')).status, 400);
+    assert.equal((await fetch(base + '/api/card?username=example&theme=unknown')).status, 400);
+    assert.equal((await fetch(base + '/api/card?username=example&size=bad')).status, 400);
+}));
