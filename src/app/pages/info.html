@@ -1,0 +1,52 @@
+<gw-header/>
+<main id="main-content" class="shell info-page">@if(kind==='sponsor') {
+<p class="eyebrow">Support independent software</p>
+<h1>Sponsor the<br>
+<em>stories.</em>
+</h1>
+<p>Support this independent Angular edition and help cover its GitHub API and hosting costs.</p>@if(config()?.sponsor;as s) {
+<div class="info-panel">
+<h2>Current sponsor</h2>
+<a class="primary" [href]="s.url" target="_blank" rel="noopener">{{s.name}} ↗</a>
+</div>}
+@else{<p class="info-panel">No sponsorship is configured for this installation. Operators can configure a sponsor name and HTTPS link in the server environment.</p>}}
+@else{<p class="eyebrow">Guide / How it works</p>
+<h1>Your year.<br>
+<em>Your code.</em>
+</h1>
+<p>Enter a public GitHub username, watch an interactive annual story, and download a personalised card. No end-user login is required.</p>
+<div class="info-panel">
+<h2>What’s in your Wrapped?</h2>
+<dl>
+<div>
+<dt>Contributions</dt>
+<dd>GitHub contribution calendar totals, which include commits, issues, pull requests and other qualifying activity. Commit contributions are displayed separately when provided by GitHub.</dd>
+</div>
+<div>
+<dt>Streak and peak activity</dt>
+<dd>Longest uninterrupted run of calendar days with activity, and monthly and weekday totals, calculated in UTC.</dd>
+</div>
+<div>
+<dt>Stars and languages</dt>
+<dd>Current stars and language bytes across owned public repositories; they are not historical snapshots or annual stars gained.</dd>
+</div>
+<div>
+<dt>Rank and power</dt>
+<dd>Illustrative bands based on contribution count, not a measured global percentile.</dd>
+</div>
+<div>
+<dt>Privacy</dt>
+<dd>Public data only when the operator uses a public-only token. Anonymous aggregate activity is stored locally; the searched username enters the recent feed only by opt-in. No IP addresses are stored in analytics. Country requires a trusted proxy. Demo profiles are synthetic.</dd>
+</div>
+<div>
+<dt>Share</dt>
+<dd>Four card layouts, five palettes, PNG downloads, public links and live SVG README embeds.</dd>
+</div>
+</dl>
+</div>
+<div class="info-panel">
+<h2>Do I need to sign in?</h2>
+<p>No. The installation’s operator supplies a server-side GitHub token. The token is never sent to the browser. If no token is configured, the synthetic demo remains available.</p>
+</div>}<a class="primary" routerLink="/">Get your Wrapped →</a>
+</main>
+<gw-footer/>
