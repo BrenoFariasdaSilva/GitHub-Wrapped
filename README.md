@@ -96,3 +96,14 @@ Requires Node.js **22.12+** (or Node 20.19+/24+), npm, and an internet connectio
 - A modern web browser.
 - A public-data-only GitHub token for real GitHub statistics (not required for the demo).
 - Docker, optionally, for containerized deployment.
+
+## Setup
+
+### Clone the repository
+
+1. Clone the repository with the following command:
+
+   ```bash
+   git clone https://github.com/BrenoFariasdaSilva/GitHub-Wrapped.git
+   cd GitHub-Wrapped
+   ```
