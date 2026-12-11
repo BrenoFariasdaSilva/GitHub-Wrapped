@@ -223,8 +223,8 @@ tests/              Node tests + Playwright browser tests
 
 ## Results and Validation
 
-- All 31 offline Node tests passed in Node 22.16.0. All 80 SVG card combinations also decoded and exported to PNG in headless Chromium at the specified pixel dimensions. Tests cover GraphQL response fixtures, pagination, errors, HTTP routes, analytics, date/streak logic, escaping, and the 80 layout/theme/size combinations.
-- The execution environment had no DNS/network access to npm or the live website. No package lock could be generated; `npm install` will generate one. The Angular AOT build, browser end-to-end suite, and real-token GitHub integration were **not** executed in the creation environment. Run the commands above (or CI) to verify the full installed project. Browser tests are supplied, not claimed to have passed.
+- At the December 11, 2026 integration checkpoint (`2fd6389`), the committed `package-lock.json` installed with `npm ci`; 51 Node tests, the TypeScript check, Angular AOT build, 26 desktop/mobile Chromium tests, and the Docker image build passed in GitHub Actions. A separate local container smoke test confirmed non-root runtime and health, demo, and deep-link routes. All 80 layout/theme/size SVG cards were decoded and rasterized to PNG at their native dimensions during integration.
+- These automated checks use fixtures or demo data. CI does not run live GitHub integration; real-account statistics, stories, comparisons, and cards require a separate bounded check using a public-data-only `GITHUB_TOKEN` in the ignored local `.env`. Run the commands above to validate a new checkout.
 - The original site was inspected through its public landing page, public profile pages, guide, and API source; client-rendered animation pixels could not be inspected directly. This is a feature-oriented reimplementation, not a verified pixel-perfect clone.
 
 ## How to Cite?
