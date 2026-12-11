@@ -203,6 +203,33 @@ dt{color:var(--muted);font-size:.88rem}
 dd{margin:0;text-align:right;font-weight:700;font-size:.9rem}
 dd small{display:block;font-weight:400;color:var(--muted);margin-top:5px}
 .cta{margin-bottom:30px}
+.compare-page{padding:70px 0;min-height:70vh}
+.compare-page>h1{font-size:clamp(3.4rem,8vw,6.8rem)}
+.compare-inputs{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:32px 0 16px}
+.compare-inputs>.user-input{min-width:130px}
+.year-select{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted)}
+.year-select select{padding:12px 8px}
+.compare-page>a{color:var(--accent)}
+.duel{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:30px;margin:35px 0}
+.duel-header{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center}
+.duel-header>div{display:flex;flex-direction:column;align-items:center;min-width:0}
+.duel-header h2{font-size:clamp(1.2rem,3vw,2.4rem);overflow-wrap:anywhere}
+.duel-header img,.duel-header .avatar-fallback{width:70px;height:70px;border-radius:50%;margin-bottom:14px}
+.duel-header>div:last-child .avatar-fallback{background:var(--pink)}
+.duel-score{display:flex;align-items:center;justify-content:space-around;gap:10px;margin:20px 0 30px;text-align:center}
+.duel-score strong{font-size:clamp(3rem,7vw,5rem);color:var(--accent)}
+.duel-score strong:last-child{color:var(--pink)}
+.duel-score span{color:var(--muted)}
+.duel-row{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;text-align:center;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.duel-row span{font-size:.8rem;color:var(--muted)}
+.duel-row b{font-size:clamp(1rem,2.4vw,1.8rem)}
+.duel-row b.winner{color:var(--accent)}
+.duel-row b:nth-child(3).winner{color:var(--pink)}
+.duel-track{grid-column:1/-1;height:8px;display:flex;overflow:hidden;border-radius:8px;gap:2px}
+.duel-track i{background:var(--accent)}
+.duel-track i:last-child{background:var(--pink)}
+.duel-calendars{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:30px 0}
+.duel-calendars>div{min-width:0}
 .info-page{padding:70px 0;min-height:70vh}
 .info-page h1{font-size:clamp(3.4rem,8vw,6.8rem)}
 .info-page>p{font-size:1.1rem;color:var(--muted);max-width:720px}
