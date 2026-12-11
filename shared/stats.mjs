@@ -9,3 +9,10 @@ export function bounds(year, now = new Date()) {
         throw new RangeError('Invalid year');
     return { from: `${year}-01-01T00:00:00.000Z`, to: new Date(Math.min(Date.parse(`${year}-12-31T23:59:59.999Z`), now.getTime())).toISOString() };
 }
+export const fmt = (n) => new Intl.NumberFormat('en-US').format(n);
+export const compact = (n) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+export function rankFor(n) {
+    // Heuristic bands, not a measured GitHub-wide percentile.
+    return n >= 5000 ? 'Top 0.5%' : n >= 2000 ? 'Top 1%' : n >= 1000 ? 'Top 3%' : n >= 500 ? 'Top 5%' : n >= 200 ? 'Top 25%' : n >= 50 ? 'Top 50%' : 'Getting started';
+}
+export function powerFor(n) { return n >= 10000 ? 'God Mode' : n >= 4000 ? 'Super Saiyan' : n >= 2000 ? 'Sage Mode' : n >= 500 ? 'Ninja' : n >= 100 ? 'Builder' : n > 0 ? 'Explorer' : 'New chapter'; }
