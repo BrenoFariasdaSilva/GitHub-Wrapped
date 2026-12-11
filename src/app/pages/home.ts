@@ -1,20 +1,34 @@
-import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal, computed } from '@angular/core';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { Subscription, combineLatest } from 'rxjs';
-import { Api, Config } from '../core/api';
+import { Api, Activity, Config } from '../core/api';
 import { goStory, parseYear } from '../core/navigation';
 import { HeaderComponent, FooterComponent } from '../shared/header';
 import { UserFormComponent } from '../shared/user-form';
-import { currentYear, validLogin } from '../../../shared/stats.mjs';
+import { GlobeComponent } from '../shared/globe';
+import { currentYear, validLogin, fmt } from '../../../shared/stats.mjs';
 
-@Component({ selector: 'gw-home', standalone: true, imports: [RouterLink, HeaderComponent, FooterComponent, UserFormComponent], templateUrl: './home.html' })
+@Component({ selector: 'gw-home', standalone: true, imports: [RouterLink, HeaderComponent, FooterComponent, UserFormComponent, GlobeComponent], templateUrl: './home.html' })
 export class HomePage implements OnInit, OnDestroy {
     private api = inject(Api);
     private route = inject(ActivatedRoute);
     private router = inject(Router);
     private sub?: Subscription;
+    private timer?: ReturnType<typeof setInterval>;
+    private request = 0;
     year = signal(currentYear());
     config = signal<Config | null>(null);
+    activity = signal<Activity | null>(null);
+    liveError = signal(false);
+    period = signal('7d');
+    tab = signal('Countries');
+    periods = [{ id: '1d', name: 'Today' }, { id: '7d', name: '7 days' }, { id: '30d', name: '30 days' }];
+    tabs = ['Countries', 'Sources', 'Devices', 'Feed'];
+    fmt = fmt;
+    rows = computed(() => {
+        const activity = this.activity();
+        return !activity ? [] : this.tab() === 'Countries' ? activity.countries : this.tab() === 'Sources' ? activity.sources : activity.devices;
+    });
     artCells = Array.from({ length: 154 }, (_, index) => .12 + ((index * 73 + 19) % 97) / 112);
 
     ngOnInit() {
@@ -24,8 +38,20 @@ export class HomePage implements OnInit, OnDestroy {
             if (username && validLogin(username)) goStory(this.router, this.year(), username, { mock: query.get('mock') === '1' ? 1 : 0 });
         });
         void this.api.config().then(value => this.config.set(value)).catch(() => {});
+        void this.refresh();
+        this.timer = setInterval(() => void this.refresh(), 15000);
     }
-    ngOnDestroy() { this.sub?.unsubscribe(); }
+    ngOnDestroy() { this.sub?.unsubscribe(); clearInterval(this.timer); this.request++; }
+    async refresh() {
+        const id = ++this.request;
+        try {
+            const activity = await this.api.activity(this.period());
+            if (id === this.request) { this.activity.set(activity); this.liveError.set(false); }
+        } catch {
+            if (id === this.request) this.liveError.set(true);
+        }
+    }
+    setPeriod(period: string) { this.period.set(period); void this.refresh(); }
     unwrap(event: { login: string; publicFeed: boolean }) {
         goStory(this.router, this.year(), event.login, { new: 1, feed: event.publicFeed ? 1 : 0 });
     }

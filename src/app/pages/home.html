@@ -31,5 +31,63 @@
 <span class="art-tag">CODE. BUILD. REPEAT.</span>
 </div>
   </section>
+<section class="live-section">
+<div class="section-top">
+<div>
+<p class="eyebrow">{{year()}} / So far</p>
+<h2>
+<span class="accent">{{activity()?fmt(activity()!.total):'—'}}</span>
+<br>wraps generated.</h2>
+<p class="muted">On this installation · Public handles appear only by opt-in.</p>
+</div>
+<div class="recent">
+<span class="eyebrow">The latest 20</span>
+<div class="recent-avatars">@for(r of activity()?.recent??[];track $index) {
+<a [href]="'https://github.com/'+r.login" target="_blank" rel="noopener" [title]="'@'+r.login">
+<img [src]="'https://github.com/'+r.login+'.png?size=64'" [alt]="'@'+r.login" loading="lazy">
+</a>}
+@empty{<p class="muted small">No public wraps yet.</p>}</div>
+</div>
+</div>
+<div class="live-panel">
+<div class="live-top">
+<span class="eyebrow">
+<span class="live-dot">
+</span> Live from around the world</span>
+<div class="control-row">@for(p of periods;track p.id) {
+<button [class.selected]="period()===p.id" (click)="setPeriod(p.id)">{{p.name}}</button>}</div>
+</div>
+<div class="live-body">
+<div class="globe-side">
+<span class="globe-number">
+<b>{{activity()?.active??'—'}}</b> wraps in the last 5 min</span>
+<gw-globe [countries]="activity()?.countries??[]"/>
+</div>
+<div class="live-data">
+<div class="control-row tab-row">@for(t of tabs;track t) {
+<button [class.selected]="tab()===t" (click)="tab.set(t)">{{t}}</button>}</div>@if(liveError()) {
+<p class="muted" role="status">Live activity is temporarily unavailable.</p>}
+@else if(!activity()) {
+<p class="muted">Loading…</p>}
+@else if(tab()==='Feed'){@for(r of activity()!.recent;track $index) {
+<div class="activity-row">
+<a [routerLink]="['/profiles',r.login]" [queryParams]="{year:r.year}">&#64;{{r.login}}</a>
+<small>{{r.year}}</small>
+</div>}
+@empty{<p class="muted">No public entries yet.</p>}}
+@else{@for(row of rows();track row.name) {
+<div class="activity-row">
+<span>{{row.name}}</span>
+<div class="activity-bar">
+<i [style.width.%]="row.count/(activity()!.count||1)*100">
+</i>
+</div>
+<b>{{row.count}}</b>
+</div>}
+@empty{<p class="muted">No activity for this period.</p>}}</div>
+</div>
+<p class="small muted">Local aggregate activity · no third-party tracking.</p>
+</div>
+</section>
 </main>
 <gw-footer [year]="year()" />
