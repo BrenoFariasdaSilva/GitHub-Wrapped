@@ -24,7 +24,9 @@
     "typescript": "~5.9.2"
   },
   "scripts": {
+    "start": "node server/dev.mjs",
     "start:ui": "ng serve --proxy-config proxy.conf.json",
+    "serve": "node --env-file-if-exists=.env server/index.mjs",
     "build": "ng build",
     "test": "node --test tests/*.test.mjs"
   }
