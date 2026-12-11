@@ -30,3 +30,37 @@ export function languageMix(repos) {
     const sum = ordered.reduce((s, l) => s + l.bytes, 0);
     return ordered.slice(0, 5).map(l => ({ ...l, percent: Math.round(l.bytes / sum * 1000) / 10 }));
 }
+export function summarize({ profile, rawDays, repos = [], commitCount = null, year, now = new Date(), demo = false }) {
+    const { from, to } = bounds(year, now), first = from.slice(0, 10), last = to.slice(0, 10);
+    const byDate = new Map();
+    for (const d of rawDays)
+        if (typeof d.date === 'string' && d.date >= first && d.date <= last && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && Number.isSafeInteger(d.contributionCount) && d.contributionCount >= 0)
+            byDate.set(d.date, d.contributionCount);
+    const months = MONTHS.map(name => ({ name, count: 0 })), weekdays = WEEKDAYS.map(name => ({ name, count: 0 }));
+    const days = [];
+    let total = 0, active = 0, streak = 0, best = 0, start = null, bestStart = null, bestEnd = null;
+    for (let t = Date.parse(first); t <= Date.parse(last); t += DAY) {
+        const dt = new Date(t), date = dt.toISOString().slice(0, 10), count = byDate.get(date) ?? 0;
+        days.push({ date, count, weekday: dt.getUTCDay() });
+        total += count;
+        months[dt.getUTCMonth()].count += count;
+        weekdays[dt.getUTCDay()].count += count;
+        if (count > 0) {
+            active++;
+            if (streak === 0)
+                start = date;
+            streak++;
+            if (streak > best) {
+                best = streak;
+                bestStart = start;
+                bestEnd = date;
+            }
+        }
+        else {
+            streak = 0;
+            start = null;
+        }
+    }
+    const peak = (arr) => arr.reduce((a, b) => b.count > a.count ? b : a, { name: '—', count: 0 });
+    return { profile, year, asOf: last, days, total, commitCount, activeDays: active, average: days.length ? total / days.length : 0, longestStreak: best, streakStart: bestStart, streakEnd: bestEnd, currentStreak: streak, months, weekdays, bestMonth: peak(months), bestDay: peak(weekdays), stars: repos.reduce((s, r) => s + (r.stargazerCount ?? 0), 0), repositories: repos.length, languages: languageMix(repos), rank: rankFor(total), power: powerFor(total), demo };
+}
