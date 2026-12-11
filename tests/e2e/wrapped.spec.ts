@@ -125,3 +125,47 @@ test('late sponsor configuration keeps the card finale selected', async ({ page 
     await expect(page.locator('.story-progress [aria-current]')).toHaveAttribute('aria-label', 'Cards');
     await expect(page.locator('.story-final')).toBeVisible();
 });
+
+test('opted-in wrap records consent and shows public embed controls', async ({ page, request }) => {
+    const stats = await (await request.get('/api/demo?year=2025')).json();
+    stats.demo = false;
+    stats.profile = { ...stats.profile, login: 'octocat', name: 'Octocat', url: 'https://github.com/octocat' };
+    await page.route('**/api/stats?*', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(stats) }));
+    await page.route('**/api/activity', route => route.request().method() === 'POST'
+        ? route.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true}' })
+        : route.continue());
+    await page.goto('/2025');
+    await page.getByRole('textbox', { name: 'GitHub username', exact: true }).first().fill('octocat');
+    await page.getByRole('checkbox', { name: /Include my searched username/ }).check();
+    const recorded = page.waitForRequest(r => r.url().endsWith('/api/activity') && r.method() === 'POST');
+    await page.getByRole('button', { name: 'Unwrap 2025' }).first().click();
+    expect((await recorded).postDataJSON()).toMatchObject({ login: 'octocat', year: 2025, publicFeed: true, source: 'Direct' });
+    await page.getByRole('button', { name: 'Skip to cards' }).click();
+    await expect(page.locator('.embed-panel')).toBeVisible();
+    await expect(page.locator('.code-row code')).toContainText('/api/card?username=octocat');
+    await page.getByRole('button', { name: 'HTML', exact: true }).click();
+    await expect(page.locator('.code-row code')).toContainText('<img src=');
+    await page.getByRole('button', { name: 'Image URL' }).click();
+    await expect(page.locator('.code-row code')).toHaveText(/\/api\/card\?/);
+    const pending = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download 1200 × 630 PNG' }).click();
+    const path = await (await pending).path();
+    expect(path).not.toBeNull();
+    const data = await readFile(path!);
+    expect(data.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([1200, 630]);
+});
+
+test('comparison counts equal metrics as ties', async ({ page, request }) => {
+    const stats = await (await request.get('/api/demo?year=2025')).json();
+    stats.demo = false;
+    await page.route('**/api/stats?*', route => {
+        const login = new URL(route.request().url()).searchParams.get('username');
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...stats, profile: { ...stats.profile, login, name: login } }) });
+    });
+    await page.goto('/compare?a=alice&b=bob&year=2025');
+    await expect(page.locator('.duel-score strong').first()).toHaveText('0');
+    await expect(page.locator('.duel-score strong').last()).toHaveText('0');
+    await expect(page.locator('.duel-score small')).toHaveText('4 tied');
+    await expect(page.locator('.duel-row .winner')).toHaveCount(0);
+});
