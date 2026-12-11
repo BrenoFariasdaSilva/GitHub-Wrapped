@@ -203,6 +203,14 @@ dt{color:var(--muted);font-size:.88rem}
 dd{margin:0;text-align:right;font-weight:700;font-size:.9rem}
 dd small{display:block;font-weight:400;color:var(--muted);margin-top:5px}
 .cta{margin-bottom:30px}
+.info-page{padding:70px 0;min-height:70vh}
+.info-page h1{font-size:clamp(3.4rem,8vw,6.8rem)}
+.info-page>p{font-size:1.1rem;color:var(--muted);max-width:720px}
+.info-panel{border:1px solid var(--line);padding:24px;border-radius:var(--radius);background:var(--panel);margin:24px 0;max-width:850px}
+.info-panel h2{font-size:2rem}
+.info-panel dl>div{display:block}
+.info-panel dt{font-weight:700;color:var(--fg);margin:0 0 8px}
+.info-panel dd{text-align:left;line-height:1.5;font-weight:400;color:var(--muted)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{50%{opacity:.4}}
 .feature-real{width:100%;aspect-ratio:1.75;object-fit:cover;display:block}
