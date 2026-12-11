@@ -87,3 +87,12 @@ An independent Angular recreation of the publicly visible features of [git-wrapp
 - Optional sponsor page and story placement. No original sponsor logos or live sponsor service included.
 - Explicit error states; pagination, request coalescing, bounded TTL cache, timeouts and rate limiting.
 - No Angular UI library or chart dependency; all components are standalone, loaded via Angular Router. Backend uses Node's standard library.
+
+## Requirements
+
+Requires Node.js **22.12+** (or Node 20.19+/24+), npm, and an internet connection to install dependencies. On macOS, install a compatible Node.js version with Homebrew or nvm if necessary.
+
+- Git, to clone the repository.
+- A modern web browser.
+- A public-data-only GitHub token for real GitHub statistics (not required for the demo).
+- Docker, optionally, for containerized deployment.
