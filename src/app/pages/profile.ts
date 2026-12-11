@@ -4,9 +4,10 @@ import { Subscription, combineLatest } from 'rxjs';
 import { Api, errorText } from '../core/api';
 import { goStory, parseYear } from '../core/navigation';
 import { HeaderComponent, FooterComponent } from '../shared/header';
+import { CardsComponent } from '../shared/cards';
 import { fmt, compact, demoStats, validLogin } from '../../../shared/stats.mjs';
 import type { Stats } from '../../../shared/stats.mjs';
-@Component({ selector: 'gw-profile', standalone: true, imports: [RouterLink, HeaderComponent, FooterComponent], templateUrl: './profile.html' })
+@Component({ selector: 'gw-profile', standalone: true, imports: [RouterLink, HeaderComponent, FooterComponent, CardsComponent], templateUrl: './profile.html' })
 export class ProfilePage implements OnInit, OnDestroy {
     private api = inject(Api);
     private route = inject(ActivatedRoute);

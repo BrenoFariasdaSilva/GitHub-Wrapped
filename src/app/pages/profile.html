@@ -47,5 +47,6 @@
 <a class="primary" [routerLink]="['/story',s.year,s.profile.login]" [queryParams]="s.demo?{mock:1}:{}">Watch &#64;{{s.profile.login}}’s story →</a>@if(!s.demo) {
 <a class="secondary" [href]="s.profile.url" target="_blank" rel="noopener">GitHub profile ↗</a>}</div>
 </section>
+<gw-cards [stats]="s"/>
 }}</main>
 <gw-footer [year]="year()"/>
