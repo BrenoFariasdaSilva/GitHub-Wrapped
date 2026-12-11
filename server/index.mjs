@@ -2,16 +2,37 @@ import { createServer } from 'node:http';
 import { createReadStream, existsSync, realpathSync, statSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HttpError } from './github.mjs';
+import { createProvider, HttpError } from './github.mjs';
+import { validLogin, validYear, demoStats } from '../shared/stats.mjs';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 
-export function createApp({ root = resolve('dist/git-wrapped/browser') } = {}) {
+export function createApp({ provider = createProvider(), root = resolve('dist/git-wrapped/browser'), clock = () => new Date() } = {}) {
+    const limits = new Map();
     const json = (res, status, data) => {
         res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
         res.end(JSON.stringify(data));
     };
-    return createServer((req, res) => {
+    const params = url => {
+        const login = url.searchParams.get('username') ?? '';
+        const year = Number(url.searchParams.get('year') ?? clock().getUTCFullYear());
+        if (!validLogin(login) || !validYear(year, clock())) throw new HttpError(400, 'Enter a valid GitHub username and year.');
+        return { login, year };
+    };
+    const sponsor = () => {
+        const name = process.env.SPONSOR_NAME, raw = process.env.SPONSOR_URL;
+        try { return name && new URL(raw).protocol === 'https:' ? { name, url: raw } : null; }
+        catch { return null; }
+    };
+    const rate = req => {
+        const key = req.socket.remoteAddress ?? 'unknown', now = Date.now();
+        if (limits.size > 10000) for (const [k, v] of limits) if (v.until < now) limits.delete(k);
+        if (limits.size > 10000 && !limits.has(key)) throw new HttpError(429, 'Server busy.');
+        let value = limits.get(key);
+        if (!value || value.until < now) { value = { until: now + 60000, count: 0 }; limits.set(key, value); }
+        if (++value.count > 60) throw new HttpError(429, 'Too many requests. Try again in a minute.');
+    };
+    return createServer(async (req, res) => {
         res.setHeader('X-Content-Type-Options', 'nosniff');
         res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
         res.setHeader('X-Frame-Options', 'DENY');
@@ -19,6 +40,17 @@ export function createApp({ root = resolve('dist/git-wrapped/browser') } = {}) {
             const url = new URL(req.url ?? '/', 'http://localhost');
             const pathname = url.pathname;
             if (pathname === '/api/health' && req.method === 'GET') return json(res, 200, { ok: true });
+            if (pathname.startsWith('/api/')) rate(req);
+            if (pathname === '/api/config' && req.method === 'GET') return json(res, 200, { year: clock().getUTCFullYear(), sponsor: sponsor(), dataAvailable: Boolean(process.env.GITHUB_TOKEN) });
+            if (pathname === '/api/stats' && req.method === 'GET') {
+                const { login, year } = params(url);
+                return json(res, 200, await provider(login, year));
+            }
+            if (pathname === '/api/demo' && req.method === 'GET') {
+                const year = Number(url.searchParams.get('year') ?? clock().getUTCFullYear());
+                if (!validYear(year, clock())) throw new HttpError(400, 'Invalid year.');
+                return json(res, 200, demoStats(year, url.searchParams.get('variant') === '1' ? 1 : 0, clock()));
+            }
             if (pathname.startsWith('/api/')) throw new HttpError(404, 'API route not found.');
             if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'Method not allowed.');
             const decoded = decodeURIComponent(pathname);

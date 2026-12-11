@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createProvider, HttpError } from '../server/github.mjs';
 import { createActivity } from '../server/activity.mjs';
 import { createApp } from '../server/index.mjs';
+import { demoStats } from '../shared/stats.mjs';
 import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -151,7 +152,11 @@ test('activity does not count a wrap when persistence fails', () => {
 async function withServer(fn) {
     const dir = mkdtempSync(join(tmpdir(), 'wrapped-web-'));
     writeFileSync(join(dir, 'index.html'), '<html>Angular fixture</html>');
-    const app = createApp({ root: dir });
+    const provider = async (login, year) => {
+        if (login === 'missing') throw new HttpError(404, 'GitHub user not found.');
+        return { ...demoStats(year, 0, now), demo: false, profile: { ...user, login, contributionsCollection: undefined } };
+    };
+    const app = createApp({ root: dir, provider, clock });
     await new Promise(resolve => app.listen(0, '127.0.0.1', resolve));
     try {
         await fn(`http://127.0.0.1:${app.address().port}`, dir);
@@ -169,4 +174,16 @@ test('HTTP health and static routes use safe status, MIME and deep links', () =>
     assert.equal((await fetch(base + '/index.html', { method: 'HEAD' })).status, 200);
     assert.equal((await fetch(base + '/', { method: 'POST' })).status, 405);
     assert.equal((await fetch(base + '/api/unknown')).status, 404);
+}));
+test('HTTP config, real fixture and demo validate login and year', () => withServer(async base => {
+    const config = await (await fetch(base + '/api/config')).json();
+    assert.equal(config.year, 2026);
+    const stats = await (await fetch(base + '/api/stats?username=example&year=2026')).json();
+    assert.equal(stats.profile.login, 'example');
+    assert.equal(stats.demo, false);
+    assert.equal((await (await fetch(base + '/api/demo?year=2026')).json()).demo, true);
+    assert.equal((await fetch(base + '/api/stats?username=missing')).status, 404);
+    assert.equal((await fetch(base + '/api/stats?username=bad%20name')).status, 400);
+    assert.equal((await fetch(base + '/api/stats?username=example&year=3000')).status, 400);
+    assert.equal((await fetch(base + '/api/demo?year=3000')).status, 400);
 }));
