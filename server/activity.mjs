@@ -18,17 +18,18 @@ export function createActivity({ directory = '', clock = Date.now } = {}) {
         }
     }
     function prune() { const min = clock() - KEEP; events = events.filter(e => e.at >= min).slice(-20000); }
-    function save() { if (path) {
-        writeFileSync(path + '.tmp', JSON.stringify({ total, events }), { mode: 0o600 });
+    function save(nextEvents, nextTotal) { if (path) {
+        writeFileSync(path + '.tmp', JSON.stringify({ total: nextTotal, events: nextEvents }), { mode: 0o600 });
         renameSync(path + '.tmp', path);
     } }
     function record({ login, year, publicFeed, device = 'Unknown', source = 'Direct', country = 'Unknown' }) {
         prune();
-        total++;
         const e = { at: clock(), year, login: publicFeed && validLogin(login) ? login : null, device: ['Mobile', 'Desktop', 'Unknown'].includes(device) ? device : 'Unknown', source: ['Direct', 'Shared link', 'Featured', 'Compare'].includes(source) ? source : 'Direct', country: /^[A-Z]{2}$/.test(country) ? country : 'Unknown' };
-        events.push(e);
-        prune();
-        save();
+        const nextEvents = [...events, e].filter(item => item.at >= clock() - KEEP).slice(-20000);
+        const nextTotal = total + 1;
+        save(nextEvents, nextTotal);
+        events = nextEvents;
+        total = nextTotal;
     }
     function snapshot(period = '7d') {
         prune();

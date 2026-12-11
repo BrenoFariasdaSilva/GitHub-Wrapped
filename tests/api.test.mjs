@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProvider, HttpError } from '../server/github.mjs';
 import { createActivity } from '../server/activity.mjs';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const now = new Date('2026-12-04T20:00:00Z');
@@ -134,4 +134,16 @@ test('activity caps retained events and prunes after thirty days', () => {
     const expired = activity.snapshot('30d');
     assert.equal(expired.count, 0);
     assert.equal(expired.total, 20005);
+});
+test('activity does not count a wrap when persistence fails', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'wrapped-failure-'));
+    try {
+        const activity = createActivity({ directory: dir, clock: () => now.getTime() });
+        mkdirSync(join(dir, 'activity.json.tmp'));
+        assert.throws(() => activity.record({ login: 'alice', year: 2026, publicFeed: true }));
+        assert.equal(activity.snapshot().total, 0);
+        assert.equal(activity.snapshot().count, 0);
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
 });
