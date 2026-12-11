@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createProvider, HttpError } from '../server/github.mjs';
+const now = new Date('2026-12-04T20:00:00Z');
+const clock = () => now;
+const user = { login: 'example', name: 'Example', avatarUrl: '', url: 'https://github.com/example', bio: null, contributionsCollection: { totalCommitContributions: 2, contributionCalendar: { weeks: [{ contributionDays: [{ date: '2026-01-01', contributionCount: 3 }] }] } } };
+const response = data => new Response(JSON.stringify({ data }), { headers: { 'content-type': 'application/json' } });
+function fakeGitHub() { const calls = []; const fetcher = async (url, opts) => { assert.equal(url, 'https://api.github.com/graphql'); assert.equal(opts.headers.Authorization, 'Bearer test-token'); const { query, variables } = JSON.parse(opts.body); calls.push({ query, variables }); if (query.includes('query Profile'))
+    return response({ user }); const after = variables.after; return response({ user: { repositories: { nodes: [{ stargazerCount: after ? 7 : 5, languages: { edges: [{ size: after ? 3 : 4, node: { name: 'TypeScript', color: '#3178c6' } }] } }], pageInfo: { hasNextPage: !after, endCursor: after ? null : 'page2' } } } }); }; return { calls, fetcher }; }
+test('GitHub provider paginates, requests public owned repos, calculates and caches case-insensitively', async () => { const { fetcher, calls } = fakeGitHub(); const get = createProvider({ token: 'test-token', fetcher, clock }); const a = await get('example', 2026); assert.equal(a.total, 3); assert.equal(a.commitCount, 2); assert.equal(a.stars, 12); assert.equal(a.repositories, 2); assert.equal(calls.length, 3); assert.match(calls[1].query, /privacy:PUBLIC/); assert.match(calls[1].query, /ownerAffiliations:\[OWNER\]/); assert.equal(calls[2].variables.after, 'page2'); assert.equal(await get('EXAMPLE', 2026), a); assert.equal(calls.length, 3); });
+test('concurrent identical requests are coalesced', async () => { const { fetcher, calls } = fakeGitHub(); const get = createProvider({ token: 'test-token', fetcher, clock }); const [a, b] = await Promise.all([get('example', 2026), get('EXAMPLE', 2026)]); assert.equal(a, b); assert.equal(calls.length, 3); });
+test('missing token and invalid arguments fail clearly', async () => { const get = createProvider({ token: '', clock }); await assert.rejects(get('example', 2026), e => e.status === 503); await assert.rejects(get('../x', 2026), e => e.status === 400); });
+test('GitHub error paths never expose token or upstream details', async () => { for (const [res, status] of [[new Response('', { status: 401 }), 503], [new Response('', { status: 403 }), 503], [new Response('', { status: 429 }), 503], [new Response(JSON.stringify({ errors: [{ type: 'NOT_FOUND', message: 'secret' }] })), 404], [new Response('bad'), 502]]) {
+    const get = createProvider({ token: 'test-token', clock, fetcher: async () => res });
+    await assert.rejects(get('example', 2026), e => e.status === status && !e.message.includes('secret') && !e.message.includes('test-token'));
+} });
+test('malformed GraphQL envelopes and calendar weeks map to safe 502 errors', async () => { const badBodies = ['null', '[]', JSON.stringify({ errors: [null] }), JSON.stringify({ errors: 'bad' })]; for (const body of badBodies) { const get = createProvider({ token: 'test-token', clock, fetcher: async () => new Response(body) }); await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === 502); } const malformed = { ...user, contributionsCollection: { ...user.contributionsCollection, contributionCalendar: { weeks: [null] } } }; const get = createProvider({ token: 'test-token', clock, fetcher: async () => response({ user: malformed }) }); await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === 502); });
+test('non-Response fetch results map to safe 502 errors', async () => { const get = createProvider({ token: 'test-token', clock, fetcher: async () => null }); await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === 502); });
+test('repeated cursors and the repository page cap stop pagination', async () => {
+    const makeFetcher = (cursor) => async (_url, opts) => {
+        const { query } = JSON.parse(opts.body);
+        if (query.includes('query Profile')) return response({ user });
+        return response({ user: { repositories: { nodes: [], pageInfo: { hasNextPage: true, endCursor: cursor() } } } });
+    };
+    const repeated = createProvider({ token: 'test-token', clock, fetcher: makeFetcher(() => 'same') });
+    await assert.rejects(repeated('example', 2026), e => e instanceof HttpError && e.status === 502);
+    let pages = 0;
+    const capped = createProvider({ token: 'test-token', clock, fetcher: makeFetcher(() => `page-${++pages}`) });
+    await assert.rejects(capped('example', 2026), e => e instanceof HttpError && e.status === 503);
+    assert.equal(pages, 100);
+});
+test('cache TTL and capacity evict stale or older profiles', async () => {
+    const { fetcher, calls } = fakeGitHub();
+    let time = now.getTime();
+    const get = createProvider({ token: 'test-token', fetcher, clock: () => new Date(time), ttl: 1000, maxCache: 1 });
+    await get('alice', 2026);
+    await get('bob', 2026);
+    await get('alice', 2026);
+    assert.equal(calls.length, 9);
+    time += 1001;
+    await get('alice', 2026);
+    assert.equal(calls.length, 12);
+});
+test('pending cap rejects a ninth distinct request and releases slots', async () => {
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    const fetcher = async (_url, opts) => {
+        const { query } = JSON.parse(opts.body);
+        if (query.includes('query Profile')) { await gate; return response({ user }); }
+        return response({ user: { repositories: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } } } });
+    };
+    const get = createProvider({ token: 'test-token', clock, fetcher });
+    const first = Array.from({ length: 8 }, (_, i) => get(`user${i}`, 2026));
+    await assert.rejects(get('ninth', 2026), e => e instanceof HttpError && e.status === 503);
+    release();
+    await Promise.all(first);
+    assert.equal((await get('ninth', 2026)).profile.login, 'example');
+});
+test('failed requests clear pending entries for a retry', async () => {
+    let calls = 0;
+    const get = createProvider({ token: 'test-token', clock, fetcher: async () => { calls++; throw new Error('fixture failure'); } });
+    await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === 502);
+    await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === 502);
+    assert.equal(calls, 2);
+});
+test('invalid contribution days and commit totals return safe 502 errors', async () => {
+    for (const collection of [
+        { ...user.contributionsCollection, contributionCalendar: { weeks: [{ contributionDays: [null] }] } },
+        { ...user.contributionsCollection, contributionCalendar: { weeks: [{ contributionDays: [{ date: '2026-01-01', contributionCount: -1 }] }] } },
+        { ...user.contributionsCollection, totalCommitContributions: 'two' }
+    ]) {
+        const malformed = { ...user, contributionsCollection: collection };
+        const get = createProvider({ token: 'test-token', clock, fetcher: async () => response({ user: malformed }) });
+        await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === 502);
+    }
+});
+test('missing data is upstream failure while an explicit null user is not found', async () => {
+    for (const [body, status] of [
+        ['{}', 502],
+        [JSON.stringify({ data: {} }), 502],
+        [JSON.stringify({ data: { user: 'invalid' } }), 502],
+        [JSON.stringify({ data: { user: null } }), 404]
+    ]) {
+        const get = createProvider({ token: 'test-token', clock, fetcher: async () => new Response(body) });
+        await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === status);
+    }
+});
