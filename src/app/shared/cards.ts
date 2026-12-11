@@ -1,6 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { cardSvg, SIZES, STYLES, THEMES } from '../../../shared/card.mjs';
 import type { Stats } from '../../../shared/stats.mjs';
+import { profileUrl } from '../core/navigation';
 
 @Component({ selector: 'gw-cards', standalone: true, templateUrl: './cards.html' })
 export class CardsComponent {
@@ -9,12 +10,42 @@ export class CardsComponent {
     size = signal('story');
     busy = signal('');
     status = signal('');
+    embedKind = signal('README (Markdown)');
+    embedKinds = ['README (Markdown)', 'HTML', 'Image URL'];
     themes = THEMES;
     sizes = SIZES.filter(option => option.id !== 'embed');
     dimensions = computed(() => SIZES.find(option => option.id === this.size()) ?? SIZES[0]);
     themeName = computed(() => THEMES.find(option => option.id === this.theme())?.name ?? '');
     cards = computed(() => STYLES.map(style => ({ style, url: this.dataUrl(cardSvg(this.stats(), style, this.theme(), this.size())) })));
+    embedPreview = computed(() => this.dataUrl(cardSvg(this.stats(), 'bento', this.theme(), 'embed')));
     private dataUrl(svg: string) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
+    shareUrl() { return location.origin + profileUrl(this.stats().profile.login, this.stats().year); }
+    embedUrl() {
+        const query = new URLSearchParams({ username: this.stats().profile.login, year: String(this.stats().year), theme: this.theme(), size: 'embed', style: 'bento' });
+        return location.origin + '/api/card?' + query;
+    }
+    embedCode = computed(() => {
+        const kind = this.embedKind(), url = this.embedUrl(), profile = this.shareUrl();
+        const alt = `@${this.stats().profile.login}'s Git Wrapped ${this.stats().year}`;
+        return kind === 'HTML' ? `<a href="${profile.replace(/&/g, '&amp;')}"><img src="${url.replace(/&/g, '&amp;')}" alt="${alt}" /></a>` : kind === 'Image URL' ? url : `[![${alt}](${url})](${profile})`;
+    });
+    async copy(value: string) {
+        try {
+            if (!navigator.clipboard) throw new Error();
+            await navigator.clipboard.writeText(value);
+            this.status.set('Copied to clipboard.');
+        } catch {
+            this.status.set('Clipboard unavailable. Select and copy the link manually.');
+        }
+    }
+    async share() {
+        try {
+            if (navigator.share) await navigator.share({ title: `My ${this.stats().year} in code`, url: this.shareUrl() });
+            else await this.copy(this.shareUrl());
+        } catch (error) {
+            if (!(error instanceof DOMException && error.name === 'AbortError')) this.status.set('Sharing unavailable. Copy the profile link instead.');
+        }
+    }
     async download(style: string, override?: string) {
         if (this.busy()) return;
         this.busy.set(style);

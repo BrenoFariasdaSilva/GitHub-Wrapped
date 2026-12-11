@@ -30,5 +30,23 @@
       </article>
     }
   </div>
+@if(!stats().demo) {
+<section class="embed-panel">
+<h3>Embed it anywhere.</h3>
+<p class="muted">A live card for your GitHub README, blog or portfolio.</p>
+<img class="embed-preview" [src]="embedPreview()" alt="Wide Git Wrapped embed preview">
+<div class="control-row">@for(k of embedKinds;track k) {
+<button [class.selected]="embedKind()===k" (click)="embedKind.set(k)">{{k}}</button>}</div>
+<div class="code-row">
+<code>{{embedCode()}}</code>
+<button class="small-button" (click)="copy(embedCode())">Copy</button>
+</div>
+<div class="link-row">
+<button class="secondary" (click)="download('bento','embed')">Download 1200 × 630 PNG ↓</button>
+<button class="secondary" (click)="copy(shareUrl())">Copy profile link</button>
+<button class="secondary" (click)="share()">Share ↗</button>
+</div>
+</section>}
+@else{<p class="muted">Demo cards contain synthetic activity. Public embeds are available for real profiles.</p>}
   <p class="status-text" role="status" aria-live="polite">{{status()}}</p>
 </section>
