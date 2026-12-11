@@ -123,3 +123,11 @@ Requires Node.js **22.12+** (or Node 20.19+/24+), npm, and an internet connectio
    ```bash
    cp .env.example .env
    ```
+
+### Real GitHub Data
+
+1. Create a dedicated **public-data-only** GitHub personal access token (classic token with public read access, or an equivalent supported token with no private repository/organization access). See [GitHub authentication](https://docs.github.com/en/graphql/guides/forming-calls-with-graphql#authenticating-with-graphql). Do not grant `repo` or private organization access. Do not use a token that has private repository permissions; the contribution calendar can reflect the viewer's visibility. Prefer a separate service account with no private access.
+2. Set `GITHUB_TOKEN=...` in `.env`. This variable is consumed only by the Node.js server; it is never compiled into the frontend.
+3. Restart `npm start`, enter any public GitHub username, and choose a year. End users do not authenticate.
+
+The original reference also has a public [MIT-licensed API repository](https://github.com/gabriel-pineda/git-wrapped-api); this project uses an independently implemented GitHub GraphQL provider and does not depend on that site's deployed API.
