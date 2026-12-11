@@ -164,3 +164,36 @@ docker run --rm -p 3000:3000 --env-file .env -v wrapped-data:/app/data git-wrapp
 ```
 
 For public deployment, serve behind HTTPS and a reverse proxy, restrict the token, and provide persistent writable `DATA_DIR` if needed. The default development proxy expects the API at `localhost:3000`; if you change `PORT`, update `proxy.conf.json` accordingly. The Node API and static UI can be served on the same origin in production. The local rate limiter uses connection IP temporarily in memory (not persisted); behind a proxy, configure per-client rate limiting at that trusted proxy. The JSON analytics store is intended for one Node instance, not concurrent multi-instance writes; use a database for multi-instance deployments. No server-side account/session system or actual sponsor-payment flow is included.
+
+## Architecture
+
+```text
+src/app/
+  core/              HTTP adapter and navigation helpers
+  shared/            Forms, charts, globe, card studio, navigation
+  pages/             Landing, story, public profile, compare, guide, sponsor
+server/
+  github.mjs         GitHub GraphQL integration and cache
+  activity.mjs       Privacy-aware local activity aggregation
+  index.mjs          HTTP API + static SPA server
+  dev.mjs            Development process launcher
+shared/
+  stats.mjs          Pure UTC statistics and deterministic demo model
+  card.mjs           Shared SVG card renderer used by UI and server
+  *.d.mts            TypeScript contracts for the shared modules
+public/              Static local world geometry and favicon
+tests/              Node tests + Playwright browser tests
+```
+
+### Routes
+
+| URL | Description |
+| --- | --- |
+| `/`, `/2025`, `/2026` | Landing / edition selection |
+| `/story/2025/octocat` | Story for a public user and year |
+| `/2026?u=octocat` or `/2026/octocat` | Reference-compatible story links |
+| `/story/2025/demo?mock=1` | Offline synthetic demo |
+| `/profiles/octocat?year=2025` | Public profile and card studio |
+| `/compare?a=octocat&b=torvalds&year=2025` | Compare two users |
+| `/compare?mock=1&year=2025` | Synthetic comparison |
+| `/guide`, `/github-wrapped-2026`, `/sponsor` | Information |
