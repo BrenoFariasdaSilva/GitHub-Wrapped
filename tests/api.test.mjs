@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProvider, HttpError } from '../server/github.mjs';
+import { createActivity } from '../server/activity.mjs';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 const now = new Date('2026-12-04T20:00:00Z');
 const clock = () => now;
 const user = { login: 'example', name: 'Example', avatarUrl: '', url: 'https://github.com/example', bio: null, contributionsCollection: { totalCommitContributions: 2, contributionCalendar: { weeks: [{ contributionDays: [{ date: '2026-01-01', contributionCount: 3 }] }] } } };
@@ -85,3 +89,20 @@ test('missing data is upstream failure while an explicit null user is not found'
         await assert.rejects(get('example', 2026), e => e instanceof HttpError && e.status === status);
     }
 });
+test('activity respects opt-in, filters dates and persists', () => { const dir = mkdtempSync(join(tmpdir(), 'wrapped-test-')); try {
+    let time = now.getTime();
+    const a = createActivity({ directory: dir, clock: () => time });
+    a.record({ login: 'hidden', year: 2026, publicFeed: false, device: 'Mobile', country: 'BR' });
+    a.record({ login: 'shown', year: 2026, publicFeed: true, source: 'Featured' });
+    assert.equal(a.snapshot('1d').count, 2);
+    assert.equal(a.snapshot().recent.length, 1);
+    assert.equal(a.snapshot().recent[0].login, 'shown');
+    assert.equal(a.snapshot().active, 2);
+    time += 2 * 86400000;
+    assert.equal(a.snapshot('1d').count, 0);
+    assert.equal(a.snapshot('7d').count, 2);
+    assert.equal(createActivity({ directory: dir, clock: () => time }).snapshot().total, 2);
+}
+finally {
+    rmSync(dir, { recursive: true, force: true });
+} });
