@@ -6,5 +6,5 @@
 <button class="primary" type="submit">Unwrap {{year()}} <span aria-hidden="true">→</span>
 </button>
 </form>@if(error()) {
-<p class="form-error" role="alert">{{error()}}</p>}<label class="privacy-check">
-<input type="checkbox" [(ngModel)]="publicFeed"> Include my searched username in the public recent-wraps feed</label>
+<p class="form-error" role="alert">{{error()}}</p>}@if(feedEnabled()) {<label class="privacy-check">
+<input type="checkbox" [(ngModel)]="publicFeed"> Include my searched username in the public recent-wraps feed</label>}

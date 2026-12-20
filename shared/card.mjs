@@ -90,7 +90,7 @@ export function cardSvg(s, style = 'bento', theme = 'festival', size = 'story') 
         heat(p + 12, y + 10, inner - 24, heatH - 27);
         text(p + 12, y + heatH - 8, `${fmt(s.total)} contributions in ${s.year}`, 10, t.muted);
         const top = y + heatH + 8, row = (bottom - top - 24) / 4;
-        const v = [['Activity rank (est.)', s.rank], ['Longest streak', `${s.longestStreak} days`], ['Contributions', fmt(s.total)], ['Best month', s.bestMonth.name], ['Best day', s.bestDay.name], ['Repository stars', fmt(s.stars)], ['Top language', s.languages[0]?.name ?? '—'], ['Power level', s.power]];
+        const v = [['Active days', fmt(s.activeDays)], ['Longest streak', `${s.longestStreak} days`], ['Contributions', fmt(s.total)], ['Best month', s.bestMonth.name], ['Best day', s.bestDay.name], ['Repository stars', fmt(s.stars)], ['Top language', s.languages[0]?.name ?? '—'], ['Power level', s.power]];
         v.forEach(([k, val], i) => stat(p + (i % 2) * (inner / 2 + 4), top + Math.floor(i / 2) * (row + 5), inner / 2 - 4, row, k, val, [t.accent, t.second, t.third][i % 3]));
     }
     else {
@@ -105,11 +105,11 @@ export function cardSvg(s, style = 'bento', theme = 'festival', size = 'story') 
         if (tall) {
             const yy = top + 3 * (row + 8);
             rect(p, yy, inner, row, t.panel, 12);
-            text(p + 14, yy + 22, 'LANGUAGE MIX', 11, t.muted);
+            text(p + 14, yy + 22, s.languageBasis === 'repositories' ? 'PRIMARY LANGUAGES BY REPOSITORY' : 'LANGUAGE MIX', 11, t.muted);
             let xx = p + 14;
-            const total = s.languages.reduce((a, l) => a + l.percent, 0) || 1;
+            rect(xx, yy + 32, inner - 28, 10, t.muted, 2, 0.2);
             for (let i = 0; i < s.languages.length; i++) {
-                const l = s.languages[i], ww = (inner - 28) * l.percent / total;
+                const l = s.languages[i], ww = (inner - 28) * l.percent / 100;
                 rect(xx, yy + 32, ww, 10, [t.accent, t.second, t.third, t.muted, '#777'][i], 2);
                 xx += ww;
             }
@@ -117,6 +117,6 @@ export function cardSvg(s, style = 'bento', theme = 'festival', size = 'story') 
         }
     }
     text(p, bottom + 12, 'GIT WRAPPED  /  ' + s.year, 10, t.muted, 700);
-    text(w - p, bottom + 12, s.rank === 'Getting started' ? s.rank : `${s.rank} · EST.`, 10, t.muted, 700, 'end');
+    text(w - p, bottom + 12, s.demo ? 'DEMO' : 'Through ' + s.asOf, 10, t.muted, 700, 'end');
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escapeXml(s.profile.login)} ${s.year} Git Wrapped card"><title>${escapeXml(s.profile.login)} · ${s.year} Git Wrapped</title>${out.join('')}</svg>`;
 }

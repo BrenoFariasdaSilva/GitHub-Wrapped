@@ -22,7 +22,7 @@
 <h1>&#64;{{s.profile.login}}<br>
 <em>in code.</em>
 </h1>
-<p class="muted">{{s.rank}} (estimated) · {{s.power}} · {{s.languages[0]?.name??'No language data'}}</p>
+<p class="muted">@if(s.rank){ {{s.rank}} (estimated) · }{{s.power}} · {{s.languages[0]?.name??'No language data'}}</p>
 </div>
 </div>
 <div class="metric-grid">
@@ -84,8 +84,8 @@
 <dd>{{fmt(s.stars)}}</dd>
 </div>
 <div>
-<dt>Estimated activity rank</dt>
-<dd>{{s.rank}} · {{s.power}}</dd>
+<dt>Activity tier</dt>
+<dd>@if(s.rank){ {{s.rank}} (estimated) · }{{s.power}}</dd>
 </div>
 </dl>
 <div>
@@ -102,7 +102,7 @@
 @empty{<p class="muted">No public language data.</p>}</div>
 </div>
 </div>
-<p class="muted small">Activity through {{s.asOf}} UTC. Current repository stars and language bytes are not historical snapshots. Rankings are illustrative.</p>
+<p class="muted small">Activity through {{s.asOf}} UTC. Stars are current. {{s.languageBasis==='repositories'?'Language shares count public repositories with a primary language.':'Language shares use current code bytes.'}} Rankings are illustrative.</p>
 </section>
 <section class="cta">
 <h2>Get your own {{s.year}} in code.</h2>
