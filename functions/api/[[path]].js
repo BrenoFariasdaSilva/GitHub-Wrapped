@@ -11,9 +11,10 @@ const headers = {
 const json = (data, status = 200) => Response.json(data, { status, headers });
 const bad = () => { throw new HttpError(400, 'Invalid request parameters.'); };
 
-export function createHandler(load = publicStats, clock = () => new Date()) {
+export function createHandler(load = publicStats, clock = () => new Date(), { queueMs = 4000, loadMs = 16000 } = {}) {
     const limits = new Map(), cache = new Map();
-    let active = 0, windowMinute = -1;
+    const jobs = new Map();
+    let windowMinute = -1;
     // Fixed windows per isolate. Cloudflare replaces CF-Connecting-IP at ingress.
     function limit(ip, now) {
         const minute = Math.floor(now / 60000);
@@ -26,19 +27,65 @@ export function createHandler(load = publicStats, clock = () => new Date()) {
         limits.set(ip, count);
         if (count > 12) throw new HttpError(429, 'Try again in a minute.');
     }
+    // Map order reserves the first four slots. Keep timers and upstream I/O
+    // in their owning request: a Worker request can disappear on disconnect.
+    const busy = () => new HttpError(503, 'Busy. Try again later.');
+    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+    function expire() {
+        const time = Date.now();
+        for (const [key, job] of jobs) {
+            if (job.deadline <= time) {
+                job.error = busy();
+                jobs.delete(key);
+            }
+        }
+    }
     async function stats(login, year, now) {
         const key = login.toLowerCase() + ':' + year;
         const entry = cache.get(key);
         if (entry?.expires > now.getTime()) return entry.value;
-        if (active >= 4) throw new HttpError(503, 'Busy. Try again later.');
-        active++;
+        expire();
+        const existing = jobs.get(key);
+        if (existing) {
+            if (existing.followers >= 7) throw busy();
+            existing.followers++;
+            let interval = 50;
+            while (jobs.get(key) === existing) {
+                await pause(interval);
+                interval = Math.min(interval * 2, 250);
+                expire();
+            }
+            if ('error' in existing) throw existing.error;
+            return existing.value;
+        }
+        if (jobs.size >= 8) throw busy();
+        const job = { followers: 0, deadline: Date.now() + queueMs };
+        jobs.set(key, job);
+        let timer;
         try {
-            const value = await load(login, year, now);
+            while (jobs.get(key) === job && [...jobs.keys()].indexOf(key) >= 4) {
+                await pause(50);
+                expire();
+            }
+            if (jobs.get(key) !== job) throw busy();
+            job.deadline = Date.now() + loadMs;
+            const timeout = new Promise((_, reject) => {
+                timer = setTimeout(() => reject(busy()), loadMs);
+            });
+            const value = await Promise.race([load(login, year, now), timeout]);
+            if (jobs.get(key) !== job) throw busy();
             cache.delete(key);
             if (cache.size >= 64) cache.delete(cache.keys().next().value);
-            cache.set(key, { value, expires: now.getTime() + 900000 });
+            cache.set(key, { value, expires: clock().getTime() + 900000 });
+            job.value = value;
             return value;
-        } finally { active--; }
+        } catch (error) {
+            job.error = error;
+            throw error;
+        } finally {
+            clearTimeout(timer);
+            if (jobs.get(key) === job) jobs.delete(key);
+        }
     }
     return async ({ request }) => {
         try {
@@ -73,6 +120,7 @@ export function createHandler(load = publicStats, clock = () => new Date()) {
             if (!card) return json(value);
             return new Response(cardSvg(value, style, theme, size), { headers: {
                 ...headers, 'Content-Type': 'image/svg+xml; charset=utf-8',
+                'Cache-Control': 'private, max-age=300',
                 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox"
             } });
         } catch (error) {

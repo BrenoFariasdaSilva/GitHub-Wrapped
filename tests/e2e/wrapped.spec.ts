@@ -208,3 +208,33 @@ test('compatibility story routes and successful pages avoid browser errors', asy
     await expect(page.locator('.duel-row')).toHaveCount(4);
     expect(errors).toEqual([]);
 });
+
+test('Pages loads six lazy featured cards two at a time and advances past a failed image', async ({ page }) => {
+    await page.route('**/api/config', route => route.fulfill({ json: {
+        year: 2026, dataAvailable: true, activityAvailable: false, sponsor: null
+    } }));
+    let active = 0, peak = 0;
+    const names = new Set<string>();
+    await page.route('**/api/card?*', async route => {
+        const login = new URL(route.request().url()).searchParams.get('username')!;
+        names.add(login);
+        peak = Math.max(peak, ++active);
+        await new Promise(resolve => setTimeout(resolve, login === 'torvalds' ? 150 : 30));
+        active--;
+        await route.fulfill(login === 'octocat' && route.request().url().includes('year=2026') ? { status: 503 } : {
+            contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900"/>'
+        });
+    });
+    await page.goto('/2026');
+    await page.locator('.feature-grid').scrollIntoViewIfNeeded();
+    await expect(page.locator('img.feature-real')).toHaveCount(5);
+    await expect(page.locator('.feature-art strong')).toHaveText('octocat');
+    await expect.poll(() => page.locator('img.feature-real').evaluateAll(images =>
+        images.filter(image => (image as HTMLImageElement).naturalWidth > 0).length)).toBe(5);
+    expect(names.size).toBe(6);
+    await page.goto('/2025');
+    await page.locator('.feature-grid').scrollIntoViewIfNeeded();
+    await expect.poll(() => page.locator('img.feature-real').evaluateAll(images =>
+        images.filter(image => (image as HTMLImageElement).naturalWidth > 0).length)).toBe(6);
+    expect(peak).toBeLessThanOrEqual(2);
+});

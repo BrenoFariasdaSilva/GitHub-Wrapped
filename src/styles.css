@@ -240,7 +240,7 @@ dd small{display:block;font-weight:400;color:var(--muted);margin-top:5px}
 .info-panel dd{text-align:left;line-height:1.5;font-weight:400;color:var(--muted)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{50%{opacity:.4}}
-.feature-real{width:100%;aspect-ratio:1.75;object-fit:cover;display:block}
+.feature-real{width:100%;aspect-ratio:4/3;object-fit:contain;display:block}
 @media(max-width:850px){
 .shell{width:calc(100% - 36px)}
 .hero{grid-template-columns:1fr;gap:28px;padding:55px 0}

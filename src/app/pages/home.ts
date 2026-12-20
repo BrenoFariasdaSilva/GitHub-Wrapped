@@ -31,7 +31,8 @@ export class HomePage implements OnInit, OnDestroy {
         return !activity ? [] : this.tab() === 'Countries' ? activity.countries : this.tab() === 'Sources' ? activity.sources : activity.devices;
     });
     artCells = Array.from({ length: 154 }, (_, index) => .12 + ((index * 73 + 19) % 97) / 112);
-    failedPreviews = signal(new Set<string>());
+    // Each completed image (including errors) admits one more lazy preview.
+    previews = signal(new Map<string, boolean>());
     featured = [{ login: 'torvalds', description: 'Creator of Linux and git', style: 'Bento', theme: 'festival' }, { login: 'yyx990803', description: 'Creator of Vue.js', style: 'Headline', theme: 'lime' }, { login: 'BrenoFariasdaSilva', description: 'GitHub Wrapped maintainer', style: 'Poster', theme: 'green' }, { login: 'octocat', description: 'GitHub’s Octocat', style: 'Headline', theme: 'sunset' }, { login: 'taylorotwell', description: 'Creator of Laravel', style: 'OG', theme: 'graphite' }, { login: 'levelsio', description: 'Indie maker', style: 'Poster', theme: 'festival' }];
     left = '';
     right = '';
@@ -39,8 +40,11 @@ export class HomePage implements OnInit, OnDestroy {
 
     ngOnInit() {
         this.sub = combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([params, query]) => {
-            this.year.set(parseYear(params.get('year')));
-            this.failedPreviews.set(new Set());
+            const year = parseYear(params.get('year'));
+            if (year !== this.year()) {
+                this.year.set(year);
+                this.previews.set(new Map());
+            }
             const username = query.get('u');
             if (username && validLogin(username)) goStory(this.router, this.year(), username, { mock: query.get('mock') === '1' ? 1 : 0 });
         });
@@ -67,7 +71,9 @@ export class HomePage implements OnInit, OnDestroy {
     previewUrl(feature: { login: string; style: string; theme: string }) {
         return '/api/card?' + new URLSearchParams({ username: feature.login, year: String(this.year()), style: feature.style.toLowerCase(), theme: feature.theme, size: 'wide' });
     }
-    previewFailed(login: string) { this.failedPreviews.update(previous => new Set([...previous, login])); }
+    previewDone(login: string, loaded: boolean) {
+        this.previews.update(previous => new Map(previous).set(login, loaded));
+    }
     compare() {
         const left = this.left.trim().replace(/^@/, ''), right = this.right.trim().replace(/^@/, '');
         if (!validLogin(left) || !validLogin(right)) {
