@@ -32,7 +32,7 @@ export class HomePage implements OnInit, OnDestroy {
     });
     artCells = Array.from({ length: 154 }, (_, index) => .12 + ((index * 73 + 19) % 97) / 112);
     failedPreviews = signal(new Set<string>());
-    featured = [{ login: 'torvalds', description: 'Creator of Linux and git', style: 'Bento', theme: 'festival' }, { login: 'yyx990803', description: 'Creator of Vue.js', style: 'Headline', theme: 'lime' }, { login: 'sindresorhus', description: 'Open source maintainer', style: 'Poster', theme: 'green' }, { login: 'gaearon', description: 'Co-author of Redux', style: 'Headline', theme: 'sunset' }, { login: 'taylorotwell', description: 'Creator of Laravel', style: 'OG', theme: 'graphite' }, { login: 'levelsio', description: 'Indie maker', style: 'Poster', theme: 'festival' }];
+    featured = [{ login: 'torvalds', description: 'Creator of Linux and git', style: 'Bento', theme: 'festival' }, { login: 'yyx990803', description: 'Creator of Vue.js', style: 'Headline', theme: 'lime' }, { login: 'BrenoFariasdaSilva', description: 'GitHub Wrapped maintainer', style: 'Poster', theme: 'green' }, { login: 'octocat', description: 'GitHub’s Octocat', style: 'Headline', theme: 'sunset' }, { login: 'taylorotwell', description: 'Creator of Laravel', style: 'OG', theme: 'graphite' }, { login: 'levelsio', description: 'Indie maker', style: 'Poster', theme: 'festival' }];
     left = '';
     right = '';
     compareError = signal('');
@@ -44,9 +44,14 @@ export class HomePage implements OnInit, OnDestroy {
             const username = query.get('u');
             if (username && validLogin(username)) goStory(this.router, this.year(), username, { mock: query.get('mock') === '1' ? 1 : 0 });
         });
-        void this.api.config().then(value => this.config.set(value)).catch(() => {});
-        void this.refresh();
-        this.timer = setInterval(() => void this.refresh(), 15000);
+        void this.api.config().then(value => {
+            if (this.sub?.closed) return;
+            this.config.set(value);
+            if (value.activityAvailable) {
+                void this.refresh();
+                this.timer = setInterval(() => void this.refresh(), 15000);
+            }
+        }).catch(() => {});
     }
     ngOnDestroy() { this.sub?.unsubscribe(); clearInterval(this.timer); this.request++; }
     async refresh() {

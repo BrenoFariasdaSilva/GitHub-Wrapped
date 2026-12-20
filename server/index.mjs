@@ -58,7 +58,7 @@ export function createApp({ provider = createProvider(), activity = createActivi
             const pathname = url.pathname;
             if (pathname === '/api/health' && req.method === 'GET') return json(res, 200, { ok: true });
             if (pathname.startsWith('/api/')) rate(req);
-            if (pathname === '/api/config' && req.method === 'GET') return json(res, 200, { year: clock().getUTCFullYear(), sponsor: sponsor(), dataAvailable: Boolean(process.env.GITHUB_TOKEN) });
+            if (pathname === '/api/config' && req.method === 'GET') return json(res, 200, { year: clock().getUTCFullYear(), sponsor: sponsor(), activityAvailable: true, dataAvailable: Boolean(process.env.GITHUB_TOKEN) });
             if (pathname === '/api/stats' && req.method === 'GET') {
                 const { login, year } = params(url);
                 return json(res, 200, await provider(login, year));

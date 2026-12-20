@@ -50,7 +50,7 @@ export class StoryPage implements OnInit, OnDestroy {
         this.loading.set(false);
         this.go(0);
         const key = s.profile.login + ':' + s.year;
-        if (record && !s.demo && !this.recorded.has(key)) {
+        if (record && !s.demo && !this.recorded.has(key) && (await this.api.config().catch(() => null))?.activityAvailable && id === this.generation) {
             this.recorded.add(key);
             void this.api.record(s.profile.login, s.year, feed, this.route.snapshot.queryParamMap.get('source') === 'Featured' ? 'Featured' : 'Direct').catch(() => { });
         }

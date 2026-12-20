@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHandler } from '../functions/api/[[path]].js';
+import { publicStats, repositories } from '../server/public.mjs';
+
+const now = new Date('2026-01-01T12:00:00Z');
+const clock = () => now;
+const day = '<td data-date="2026-01-01"></td> <tool-tip for="day">3 contributions on January 1st.</tool-tip>';
+const row = 'Repositories <span title="1" class="Counter"></span><li itemprop="owns"><a href="/alice/test" itemprop="name codeRepository">test</a><span itemprop="programmingLanguage">Python</span><span><svg aria-label="star"></svg>1,234</span></li>';
+const run = (handler, path, options) => handler({ request: new Request('https://example.org/api/' + path, options) });
+const fetcher = async url => new Response(url.includes('/contributions?') ? day : row);
+
+test('anonymous calendar and repository parsing preserves units and drops upstream metadata', async () => {
+    const stats = await publicStats('alice', 2026, now, async (url, init) => {
+        assert.equal(new URL(url).origin, 'https://github.com');
+        assert.equal(init.redirect, 'manual');
+        assert.equal(new Headers(init.headers).has('authorization'), false);
+        return fetcher(url);
+    });
+    assert.equal(stats.stars, 1234);
+    assert.equal(stats.total, 3);
+    assert.equal(stats.rank, null);
+    assert.equal(stats.commitCount, null);
+    assert.equal(stats.languages[0].repositories, 1);
+    assert.equal(stats.languages[0].bytes, undefined);
+});
+
+test('reject missing days, redirects, oversized pages, duplicate repos and malformed numeric data', async () => {
+    for (const response of [new Response(''), new Response('', { status: 302 }), new Response('x'.repeat(800001))]) {
+        await assert.rejects(publicStats('alice', 2026, now, async () => response), { status: 502 });
+    }
+    for (const bad of [row + row, row.replace('alice', 'bob'), row.replace('1,234', '1,,1'), row.replace('1,234', '9'.repeat(40))]) {
+        assert.throws(() => repositories(bad, 'alice', new Map()), { status: 502 });
+    }
+    assert.throws(() => repositories(row.replace('title="1"', 'title="301"'), 'alice', new Map()), { status: 422 });
+});
+
+test('Pages validates requests before doing any upstream work and disables analytics', async () => {
+    let calls = 0;
+    const h = createHandler(() => { calls++; }, clock);
+    for (const path of ['stats?username=a--b', 'stats?username=x&year=2e3', 'stats?username=x&username=y', 'stats?username=x&year=2027', 'demo?variant=2', 'card?username=x&theme=9', 'card?username=x&style=z', 'card?username=x&size=z', 'config?extra=1']) {
+        assert.equal((await run(h, path)).status, 400);
+    }
+    assert.equal((await run(h, 'activity')).status, 404);
+    assert.equal((await run(h, 'stats', { method: 'POST', body: '{}' })).status, 405);
+    assert.equal((await (await run(h, 'config')).json()).activityAvailable, false);
+    assert.equal((await (await run(h, 'demo')).json()).demo, true);
+    assert.equal(calls, 0);
+});
+
+test('Pages isolates profiles and years, reuses stats across SVG aliases and resets quotas', async () => {
+    let time = now.getTime(), calls = 0;
+    const h = createHandler(async (login, year) => {
+        calls++;
+        return year === 2026 && login === 'alice' ? publicStats(login, year, now, fetcher) : { login, year };
+    }, () => new Date(time));
+    const request = path => run(h, path + '?username=alice&year=2026');
+    assert.equal((await (await request('stats')).json()).total, 3);
+    for (const path of ['card', 'github/wrapped-card']) {
+        const svg = await request(path);
+        assert.match(svg.headers.get('content-security-policy'), /sandbox/);
+        assert.match(await svg.text(), /<svg.*alice/);
+    }
+    assert.equal(calls, 1);
+    assert.equal((await (await run(h, 'stats?username=bob')).json()).login, 'bob');
+    assert.equal((await (await run(h, 'stats?username=alice&year=2025')).json()).year, 2025);
+    assert.equal(calls, 3);
+    for (let i = 5; i < 12; i++) assert.equal((await request('stats')).status, 200);
+    assert.equal((await request('card')).status, 429);
+    time += 60000;
+    assert.equal((await request('stats')).status, 200);
+    time += 900000;
+    await request('stats');
+    assert.equal(calls, 4);
+});
+
+test('Pages hides upstream failures and does not cache them', async () => {
+    let calls = 0;
+    const h = createHandler(() => { calls++; throw Error('internal detail'); }, clock);
+    for (let i = 0; i < 2; i++) {
+        const r = await run(h, 'stats?username=x');
+        assert.equal(r.status, 502);
+        assert.doesNotMatch(await r.text(), /internal detail/);
+    }
+    assert.equal(calls, 2);
+});

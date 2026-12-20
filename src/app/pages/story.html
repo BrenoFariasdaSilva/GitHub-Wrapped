@@ -101,12 +101,12 @@
 </i>
 </div>}
 @empty{<p>No public repository language information.</p>}</div>
-<p class="story-caption">By current code bytes in owned public repositories.</p>}
+<p class="story-caption">{{s.languageBasis==='repositories'?'By primary language among public repositories with a language.':'By current code bytes in owned public repositories.'}}</p>}
 @case('Power') {
 <p class="eyebrow">Your developer power level</p>
 <h1>{{s.power}}<em>.</em>
 </h1>
-<span class="rank-pill">{{s.rank}} · estimate</span>
+@if(s.rank){<span class="rank-pill">{{s.rank}} · estimate</span>}
 <p class="story-caption">A playful activity tier, not a verified global ranking.</p>}
 @case('Sponsor') {
 <p class="eyebrow">Supported by</p>

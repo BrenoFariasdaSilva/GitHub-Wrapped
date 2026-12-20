@@ -22,6 +22,7 @@ export interface Activity {
 export interface Config {
     year: number;
     dataAvailable: boolean;
+    activityAvailable: boolean;
     sponsor: {
         name: string;
         url: string;
@@ -32,7 +33,8 @@ export const errorText = (err: unknown): string => err instanceof HttpErrorRespo
 export class Api {
     private readonly http = inject(HttpClient);
     stats(username: string, year: number): Promise<Stats> { return firstValueFrom(this.http.get<Stats>('/api/stats', { params: { username, year } })); }
-    config(): Promise<Config> { return firstValueFrom(this.http.get<Config>('/api/config')); }
+    private settings?: Promise<Config>;
+    config(): Promise<Config> { return this.settings ??= firstValueFrom(this.http.get<Config>('/api/config')); }
     activity(period: string): Promise<Activity> { return firstValueFrom(this.http.get<Activity>('/api/activity', { params: { period } })); }
     record(login: string, year: number, publicFeed: boolean, source: string): Promise<unknown> { return firstValueFrom(this.http.post('/api/activity', { login, year, publicFeed, source })); }
 }

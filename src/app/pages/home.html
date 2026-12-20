@@ -31,6 +31,7 @@
 <span class="art-tag">CODE. BUILD. REPEAT.</span>
 </div>
   </section>
+@if(config()?.activityAvailable) {
 <section class="live-section">
 <div class="section-top">
 <div>
@@ -89,6 +90,9 @@
 <p class="small muted">Local aggregate activity · no third-party tracking.</p>
 </div>
 </section>
+} @else if(config()) {
+<p class="muted">Installation activity and the recent-wraps feed are disabled on Pages.</p>
+}
 <section class="featured-section">
 <div class="section-top">
 <div>
@@ -98,7 +102,7 @@
 </div>
 </div>
 <div class="feature-grid">@for(f of featured;track f.login) {
-<a class="feature" [routerLink]="['/story',year(),f.login]" [queryParams]="{source:'Featured',new:1}">@if(config()?.dataAvailable&&!failedPreviews().has(f.login)) {
+<a class="feature" [routerLink]="['/story',year(),f.login]" [queryParams]="{source:'Featured',new:1}">@if(config()?.activityAvailable&&config()?.dataAvailable&&!failedPreviews().has(f.login)) {
 <img class="feature-real" [src]="previewUrl(f)" [alt]="f.login+' GitHub Wrapped card'" loading="lazy" (error)="previewFailed(f.login)">}
 @else{<div class="feature-art" [class]="'feature-art '+f.theme">
 <span>{{year()}} / {{f.style}}</span>

@@ -44,6 +44,22 @@ An interactive GitHub Year in Review built with Angular, featuring personalized 
 
 </div>
 
+## Try GitHub Wrapped
+
+Open [GitHub Wrapped on Pages](https://github-wrapped-e83.pages.dev/), select an edition (or open [/2026](https://github-wrapped-e83.pages.dev/2026)), enter a public GitHub username and choose **Unwrap**. Skip to cards to download a PNG, copy Markdown or open the full dashboard. Visitors never need to sign in. **Watch a demo** uses labeled synthetic data.
+
+[Explore Breno’s 2026 showcase](examples/2026/BrenoFariasdaSilva/README.md) for the dated calendar, streaks, activity, repositories, languages, story, cards, badges and shareable SVGs. Refresh with `node scripts/showcase.mjs` and verify the data as described in the index.
+
+## Cloudflare Pages
+
+Connect the repository with production branch `main`, root directory at the repository root, Node 22.12+ or 24, build command `npm run build` and output `dist/git-wrapped/browser`. Pages compiles the root `functions/` directory separately. The build copies `public/_routes.json` so only API paths invoke Functions. Keep Angular SPA fallback enabled. Check JSON at [/api/config](https://github-wrapped-e83.pages.dev/api/config), a real profile and a card on each preview.
+
+**No secrets or bindings are needed.** Leave both production and preview environments free of credentials, including build variables. Never put a token in Angular, CI or a Pages build. If a future provider needs authentication, use a separate production-only Worker with an encrypted runtime secret and a dedicated public-read-only identity without private access. Never bind it to previews. Check [environment bindings](https://developers.cloudflare.com/pages/functions/bindings/) before enabling untrusted branch builds. CI uses read-only checkout without persisted credentials and fixture tests.
+
+Pages reads GitHub’s public contribution calendar and repository listing anonymously. It counts each classified repository once by primary language. Commit-only counts are unavailable. GitHub can throttle requests or change markup. The service rejects incomplete calendars, mismatched repository totals and profiles above 300 public repositories (10 pages). Each lookup has a 15-second timeout and an 800,000-byte cap per upstream response. There is no synthetic fallback for a real username.
+
+[Workers Free limits](https://developers.cloudflare.com/workers/platform/limits/) include 100,000 requests per day and 10 ms CPU per invocation. Large profiles may exceed CPU limits. Each isolate allows four simultaneous misses, caches up to 64 public results by username and year for 15 minutes, and permits 12 stats/card requests per client per minute. Client IPs stay in memory until the first lookup in a new minute or isolate disposal. This best-effort limiter resets across isolates. Pages disables the installation dashboard, feed and writes. Public usernames appear in request paths or queries and may appear in infrastructure logs. Avatar images load directly from GitHub.
+
 ## Table of Contents
 - [GitHub-Wrapped ](#github-wrapped-)
   - [Table of Contents](#table-of-contents)
@@ -83,9 +99,9 @@ An independent Angular recreation of the publicly visible features of [git-wrapp
 - Public profile pages with all four card layouts (Bento, Poster, Headline, OG), five palettes, and export sizes: story 1080 × 1920, square 1080 × 1080, wide 1200 × 900, plus 1200 × 630 embed.
 - Actual PNG export using browser Canvas, local SVG rendering without cross-origin images, live SVG README/HTML embeds, clipboard and native sharing where supported.
 - Side-by-side comparison with four metric categories, ties, per-profile heatmaps and direct story links.
-- Interactive geographic globe (drag, keyboard rotation, Ctrl/Cmd + scroll zoom), local analytics by country, source, device and public recent feed. Period filters and 15-second refresh. Country markers require a trusted proxy; unknown countries are not guessed.
-- Optional sponsor page and story placement. No original sponsor logos or live sponsor service included.
-- Explicit error states; pagination, request coalescing, bounded TTL cache, timeouts and rate limiting.
+- Node only. Interactive geographic globe (drag, keyboard rotation, Ctrl/Cmd + scroll zoom), local analytics by country, source, device and public recent feed. Period filters and 15-second refresh. Country markers require a trusted proxy; unknown countries are not guessed.
+- Node only. Optional sponsor page and story placement. No original sponsor logos or live sponsor service included.
+- Explicit error states; pagination, request coalescing on Node, bounded TTL cache, timeouts and rate limiting.
 - No Angular UI library or chart dependency; all components are standalone, loaded via Angular Router. Backend uses Node's standard library.
 
 ## Requirements
@@ -94,7 +110,7 @@ Requires Node.js **22.12+** (or Node 20.19+/24+), npm, and an internet connectio
 
 - Git, to clone the repository.
 - A modern web browser.
-- A public-data-only GitHub token for real GitHub statistics (not required for the demo).
+- A public-data-only GitHub token for local Node GraphQL statistics (not required for the demo).
 - Docker, optionally, for containerized deployment.
 
 ## Setup
@@ -121,13 +137,15 @@ Requires Node.js **22.12+** (or Node 20.19+/24+), npm, and an internet connectio
 2. Create the local environment configuration:
 
    ```bash
-   cp .env.example .env
+   [ -e .env ] || cp .env.example .env
    ```
 
 ### Real GitHub Data
 
+The following steps apply only to the standalone Node server. Skip them for Pages.
+
 1. Create a dedicated **public-data-only** GitHub personal access token (classic token with public read access, or an equivalent supported token with no private repository/organization access). See [GitHub authentication](https://docs.github.com/en/graphql/guides/forming-calls-with-graphql#authenticating-with-graphql). Do not grant `repo` or private organization access. Do not use a token that has private repository permissions; the contribution calendar can reflect the viewer's visibility. Prefer a separate service account with no private access.
-2. Set `GITHUB_TOKEN=...` in `.env`. This variable is consumed only by the Node.js server; it is never compiled into the frontend.
+2. Set `GITHUB_TOKEN` in `.env`. This variable is consumed only by the Node.js server; it is never compiled into the frontend.
 3. Restart `npm start`, enter any public GitHub username, and choose a year. End users do not authenticate.
 
 The original reference also has a public [MIT-licensed API repository](https://github.com/gabriel-pineda/git-wrapped-api); this project uses an independently implemented GitHub GraphQL provider and does not depend on that site's deployed API.
@@ -151,7 +169,7 @@ npm test                 # Dependency-free Node unit + HTTP integration tests
 npm run build            # Angular production AOT build
 npm run serve            # Serve built frontend and API on :3000
 npm run start:ui         # Angular development server only
-npm run start:api        # Node API only
+node --env-file-if-exists=.env server/index.mjs        # Node API only
 npx playwright install chromium
 npm run test:e2e         # Desktop + mobile Chromium browser tests
 ```
@@ -173,7 +191,8 @@ src/app/
   shared/            Forms, charts, globe, card studio, navigation
   pages/             Landing, story, public profile, compare, guide, sponsor
 server/
-  github.mjs         GitHub GraphQL integration and cache
+  public.mjs         Anonymous Pages and showcase data source
+  github.mjs         Node GitHub GraphQL integration and cache
   activity.mjs       Privacy-aware local activity aggregation
   index.mjs          HTTP API + static SPA server
   dev.mjs            Development process launcher
@@ -204,20 +223,20 @@ tests/              Node tests + Playwright browser tests
 | --- | --- |
 | GET `/api/health` | Liveness |
 | GET `/api/config` | Current year and optional public sponsor metadata |
-| GET `/api/stats?username=octocat&year=2025` | Computed statistics; public-data token required |
+| GET `/api/stats?username=octocat&year=2025` | Public statistics (Node GraphQL requires a public-only token) |
 | GET `/api/demo?year=2025&variant=1` | Deterministic demo |
 | GET `/api/card?username=octocat&year=2025&style=bento&theme=festival&size=embed` | Live SVG card |
 | GET `/api/github/wrapped-card?...` | Compatibility alias (SVG, not the original image API) |
-| GET `/api/activity?period=7d` | Aggregated local wrap activity (1d, 7d, 30d) |
-| POST `/api/activity` | Register a successfully loaded public user with explicit feed opt-in |
+| GET `/api/activity?period=7d` | Node only. Aggregated local wrap activity (1d, 7d, 30d) |
+| POST `/api/activity` | Node only. Register a successfully loaded public user with explicit feed opt-in |
 
 ## Data Semantics and Limitations
 
 - GitHub's calendar counts contributions (commits, pull requests, issues, etc.). The reference often labels this number “commits”; we deliberately distinguish it from `totalCommitContributions`. Calendar totals and streaks refer to the selected year; the current year ends at today's UTC date. The weekday peak is the total across all instances of a weekday, not the average per instance.
-- Stars and languages are current snapshots across the account's owned public repositories, not a record of stars gained or code written in the chosen year. Language percentages use the full returned code-byte total; top five are displayed. GitHub limits each repository's language connection to the first 100 language entries. Repositories are paginated up to 5,000; exceeding the limit returns an explicit error. Forks owned by the user are included.
-- Calendar counts may include anonymised private contribution counts if publicly displayed by the profile. A public-only operator credential is required to avoid exposing private data. No private repository names or source code are requested.
+- Stars and languages are current snapshots across the account's owned public repositories, not a record of stars gained or code written in the chosen year. On Node, language percentages use the full returned code-byte total; top five are displayed. GitHub limits each repository's language connection to the first 100 language entries. Repositories are paginated up to 5,000; exceeding the limit returns an explicit error. Forks owned by the user are included.
+- Calendar counts may include anonymised private contribution counts if publicly displayed by the profile. For Node, a public-only operator credential is required to avoid exposing private data. No private repository names or source code are requested.
 - Activity ranks and power titles are heuristic. No global GitHub activity distribution is available, so ranks are labelled estimates, not factual percentile claims.
-- The analytics dashboard is for **this installation** only. The original site's live users, PostHog data, and global count are unavailable. The total is wrap events, not unique users. Recent usernames are opt-in, retained up to 30 days (with a 20,000-event capacity). IP addresses are not written to analytics storage. Country data is disabled unless the operator sets `COUNTRY_HEADER` behind a trusted proxy that strips untrusted values. A local counter is not fraud-proof, and is not a concurrent-session count.
+- The Node analytics dashboard is for **this installation** only. The original site's live users, PostHog data, and global count are unavailable. The total is wrap events, not unique users. Recent usernames are opt-in, retained up to 30 days (with a 20,000-event capacity). IP addresses are not written to analytics storage. Country data is disabled unless the operator sets `COUNTRY_HEADER` behind a trusted proxy that strips untrusted values. A local counter is not fraud-proof, and is not a concurrent-session count.
 - The original's exact animation timings, proprietary fonts/assets, original 2025 layout, exact theme colours and percentile algorithm are not reproduced verbatim. Older editions use the same Angular visual system. Featured thumbnails use live cards when a token is configured; decorative artwork is the fallback and does not display fabricated real profile stats. The original sponsor payment, feature-request portal, and global data are not cloned.
 - PNG files contain the selected native pixel dimensions. Live embed uses SVG rather than server-side PNG; PNG export works in-browser. For README embeds, the installation needs a public HTTPS URL accessible to GitHub's image proxy.
 
