@@ -1,3 +1,5 @@
+import { demoStats } from '../shared/stats.mjs';
+import { setTimeout as delay } from 'node:timers/promises';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHandler } from '../functions/api/[[path]].js';
@@ -83,4 +85,78 @@ test('Pages hides upstream failures and does not cache them', async () => {
         assert.doesNotMatch(await r.text(), /internal detail/);
     }
     assert.equal(calls, 2);
+});
+
+const featured = ['torvalds', 'yyx990803', 'BrenoFariasdaSilva', 'octocat', 'taylorotwell', 'levelsio'];
+const fixture = login => ({ ...demoStats(2026, 0, now), profile: { login } });
+
+test('six distinct cold cards complete with at most four active lookups, even with a slow first lookup', async () => {
+    let active = 0, peak = 0, release;
+    const gate = new Promise(resolve => { release = resolve; });
+    const starts = [];
+    const h = createHandler(async login => {
+        starts.push(login);
+        peak = Math.max(peak, ++active);
+        if (login === featured[0]) await gate;
+        else await delay(10);
+        active--;
+        return fixture(login);
+    }, clock);
+    const [slow, ...rest] = featured.map(login => run(h, 'card?username=' + login));
+    assert.deepEqual(starts, featured.slice(0, 4));
+    const others = await Promise.all(rest);
+    release();
+    const responses = [await slow, ...others];
+    assert.equal(peak, 4);
+    assert.equal(starts.length, 6);
+    for (const [i, r] of responses.entries()) {
+        assert.equal(r.status, 200);
+        assert.ok((await r.text()).includes(featured[i]));
+    }
+});
+
+test('duplicates share one lookup across routes and casing but render separately and count against quota', async () => {
+    let calls = 0;
+    const h = createHandler(async login => { calls++; await delay(10); return fixture(login); }, clock);
+    const requests = ['stats?username=Alice', 'card?username=alice&size=wide', 'github/wrapped-card?username=ALICE&size=story'];
+    const [stats, wide, story] = await Promise.all(requests.map(path => run(h, path)));
+    assert.equal(calls, 1);
+    assert.equal((await stats.json()).profile.login, 'Alice');
+    assert.equal(wide.headers.get('cache-control'), 'private, max-age=300');
+    assert.match(await wide.text(), /height="900"/);
+    assert.match(await story.text(), /height="1920"/);
+    for (let i = 3; i < 12; i++) assert.equal((await run(h, requests[0])).status, 200);
+    assert.equal((await run(h, requests[0])).status, 429);
+});
+
+test('queue size and time are bounded, stalled loads expire and slots recover', async () => {
+    let calls = 0;
+    const h = createHandler(async login => {
+        if (++calls <= 4) return new Promise(() => {});
+        return { login };
+    }, clock, { queueMs: 25, loadMs: 150 });
+    const jobs = Array.from({ length: 8 }, (_, i) => run(h, 'stats?username=u' + i));
+    const overflow = await run(h, 'stats?username=overflow');
+    assert.equal(overflow.status, 503);
+    assert.deepEqual(await overflow.json(), { error: 'Busy. Try again later.' });
+    for (const r of await Promise.all(jobs)) assert.equal(r.status, 503);
+    assert.equal(calls, 4);
+    assert.equal((await run(h, 'stats?username=u0')).status, 200);
+});
+
+test('duplicate waiters are capped and share safe failures without poisoning retries', async () => {
+    let calls = 0;
+    const h = createHandler(async () => {
+        if (++calls === 1) { await delay(10); throw null; }
+        return { ok: true };
+    }, clock);
+    const request = () => run(h, 'stats?username=alice');
+    const jobs = Array.from({ length: 8 }, request);
+    assert.equal((await request()).status, 503);
+    for (const r of await Promise.all(jobs)) {
+        assert.equal(r.status, 502);
+        assert.doesNotMatch(await r.text(), /internal detail/);
+    }
+    assert.equal(calls, 1);
+    assert.equal((await request()).status, 200);
 });
