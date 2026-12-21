@@ -1,0 +1,117 @@
+name: Refresh 2026 showcase
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+      timezone: America/Sao_Paulo
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: showcase-2026
+  cancel-in-progress: false
+
+env:
+  SNAPSHOT: examples/2026/BrenoFariasdaSilva
+
+jobs:
+  generate:
+    if: github.repository == 'BrenoFariasdaSilva/GitHub-Wrapped' && github.ref == 'refs/heads/main' && github.event.repository.default_branch == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Rebuild both public profiles and every image from scratch
+        run: |
+          mv "$SNAPSHOT" "$RUNNER_TEMP/previous"
+          node scripts/showcase.mjs || {
+            sleep 45
+            node scripts/showcase.mjs
+          }
+      - run: node scripts/check-showcase.mjs "$SNAPSHOT"
+      - run: npm test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-showcase
+          path: ${{ env.SNAPSHOT }}
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: generate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH: docs/showcase-2026-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: public-showcase
+          path: ${{ runner.temp }}/candidate
+          digest-mismatch: error
+      - name: Verify the complete snapshot against the reviewed tree
+        id: snapshot
+        run: |
+          node scripts/check-showcase.mjs "$RUNNER_TEMP/candidate"
+          cp -R "$RUNNER_TEMP/candidate/." "$SNAPSHOT/"
+          node --test tests/showcase.test.mjs
+          git add -u -- "$SNAPSHOT"
+          git diff --cached --check
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --only -m 'docs(showcase): refresh the public 2026 snapshot' -- "$SNAPSHOT"
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git rev-parse HEAD > "$RUNNER_TEMP/commit.txt"
+      # Bind the exact commit to this trusted run, independently of editable PR metadata.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.snapshot.outputs.head != ''
+        with:
+          name: approved-tree-${{ github.run_attempt }}-${{ steps.snapshot.outputs.head }}
+          path: ${{ runner.temp }}/commit.txt
+          retention-days: 7
+          if-no-files-found: error
+      - name: Push a new snapshot branch
+        if: steps.snapshot.outputs.head != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ steps.snapshot.outputs.head }}
+        run: |
+          node scripts/showcase-pr.mjs preflight
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git -c 'credential.helper=!gh auth git-credential' push origin "HEAD:refs/heads/$BRANCH"
+      - name: Open and assign the pull request
+        if: steps.snapshot.outputs.head != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ steps.snapshot.outputs.head }}
+        run: |
+          if ! node scripts/showcase-pr.mjs open; then
+            if node scripts/showcase-pr.mjs unclaimed; then
+              git -c 'credential.helper=!gh auth git-credential' push \
+                --force-with-lease="refs/heads/$BRANCH:$HEAD_SHA" origin ":refs/heads/$BRANCH"
+            fi
+            exit 1
+          fi
