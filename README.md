@@ -8,7 +8,7 @@
   
 ---
 
-An interactive GitHub Year in Review built with Angular, featuring personalized developer statistics, contribution heatmaps, animated stories, customizable shareable cards, profile comparisons, and local activity dashboards.
+An interactive GitHub Year in Review built with Angular. [Try it live](https://github-wrapped-e83.pages.dev/), [explore the 2026 showcase](#2026-showcase), [compare profiles](https://github-wrapped-e83.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026) or [deploy on Cloudflare Pages](#cloudflare-pages).
   
 ---
 
@@ -44,31 +44,13 @@ An interactive GitHub Year in Review built with Angular, featuring personalized 
 
 </div>
 
-## Try GitHub Wrapped
-
-Open [GitHub Wrapped on Pages](https://github-wrapped-e83.pages.dev/), use the **Edition year** dropdown in the header (2008 through the current UTC year, selected by default), enter a public GitHub username and choose **Unwrap**. Skip to cards to download a PNG, copy Markdown or open the full dashboard. Open an earlier edition such as [/2024](https://github-wrapped-e83.pages.dev/2024) to keep that calendar year through stories, profiles, comparisons and the return home. Repository metrics remain a current snapshot. Visitors never need to sign in. **Watch a demo** uses labeled synthetic data.
-
-### [2026 showcase · BrenoFariasDaSilva](examples/2026/BrenoFariasdaSilva/README.md)
-
-[Profile dashboard](examples/2026/BrenoFariasdaSilva/overview.md) · [Story](examples/2026/BrenoFariasdaSilva/story.md) · [Compare with ManoelCampos](examples/2026/BrenoFariasdaSilva/compare.md) · [Open live comparison](https://github-wrapped-e83.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026)
-
-Explore the [calendar](examples/2026/BrenoFariasdaSilva/heatmap.md), [streaks](examples/2026/BrenoFariasdaSilva/streaks.md), [monthly and weekday activity](examples/2026/BrenoFariasdaSilva/activity.md), [stars](examples/2026/BrenoFariasdaSilva/repositories.md) and [languages](examples/2026/BrenoFariasdaSilva/languages.md). Copy [badges](examples/2026/BrenoFariasdaSilva/badges.md) or [live embeds](examples/2026/BrenoFariasdaSilva/embeds.md), download [SVG and PNG cards](examples/2026/BrenoFariasdaSilva/images.md), or [refresh the snapshot](examples/2026/BrenoFariasdaSilva/README.md#refresh).
-
-## Cloudflare Pages
-
-Connect the repository with production branch `main`, root directory at the repository root, Node 22.12+ or 24, build command `npm run build` and output `dist/git-wrapped/browser`. Pages compiles the root `functions/` directory separately. The build copies `public/_routes.json` so only API paths invoke Functions. Keep Angular SPA fallback enabled. Check JSON at [/api/config](https://github-wrapped-e83.pages.dev/api/config), a real profile and a card on each preview.
-
-**No secrets or bindings are needed.** Leave both production and preview environments free of credentials, including build variables. Never put a token in Angular, CI or a Pages build. If a future provider needs authentication, use a separate production-only Worker with an encrypted runtime secret and a dedicated public-read-only identity without private access. Never bind it to previews. Check [environment bindings](https://developers.cloudflare.com/pages/functions/bindings/) before enabling untrusted branch builds. CI uses read-only checkout without persisted credentials and fixture tests.
-
-Pages reads GitHub’s public contribution calendar and repository listing anonymously. It counts each classified repository once by primary language. Commit-only counts are unavailable. GitHub can throttle requests or change markup. The service rejects incomplete calendars, mismatched repository totals and profiles above 300 public repositories (10 pages). Each lookup has a 15-second timeout and an 800,000-byte cap per upstream response. There is no synthetic fallback for a real username.
-
-[Workers Free limits](https://developers.cloudflare.com/workers/platform/limits/) include 100,000 requests per day and 10 ms CPU per invocation. Large profiles may exceed CPU limits. Featured cards load lazily, two at a time. Switching editions within a minute temporarily uses linked artwork until the next preview window. Browsers can reuse successful SVGs for five minutes. Each isolate runs up to four distinct lookups and queues four more for at most four seconds. Up to seven additional requests can share each username/year lookup. The handler stops waiting after 16 seconds of active work. Excess demand returns 503. Each isolate caches up to 64 public results by username and year for 15 minutes, and permits 12 stats requests and 12 SVG requests per client per minute. Both SVG routes share a counter. A combined ceiling of 12 upstream lookups per client per minute still applies. The browser reuses up to 16 successful or pending username/year lookups in memory for five minutes and drops failures. Client IPs stay in memory until the first lookup in a new minute or isolate disposal. This best-effort limiter resets across isolates. Pages disables the installation dashboard, feed and writes. Public usernames appear in request paths or queries and may appear in infrastructure logs. Avatar images load directly from GitHub.
-
 ## Table of Contents
 - [GitHub-Wrapped ](#github-wrapped-)
   - [Table of Contents](#table-of-contents)
   - [Introduction](#introduction)
   - [Features](#features)
+  - [Try GitHub Wrapped](#try-github-wrapped)
+    - [2026 Showcase](#2026-showcase)
   - [Requirements](#requirements)
   - [Setup](#setup)
     - [Clone the repository](#clone-the-repository)
@@ -79,6 +61,7 @@ Pages reads GitHub’s public contribution calendar and repository listing anony
     - [Run the Application](#run-the-application)
     - [Commands](#commands)
     - [Docker](#docker)
+    - [Cloudflare Pages](#cloudflare-pages)
   - [Architecture](#architecture)
     - [Routes](#routes)
     - [API](#api)
@@ -107,6 +90,14 @@ An independent Angular recreation of the publicly visible features of [git-wrapp
 - Node only. Optional sponsor page and story placement. No original sponsor logos or live sponsor service included.
 - Explicit error states; pagination, request coalescing on Node, bounded TTL cache, timeouts and rate limiting.
 - No Angular UI library or chart dependency; all components are standalone, loaded via Angular Router. Backend uses Node's standard library.
+
+## Try GitHub Wrapped
+
+[Open the app](https://github-wrapped-e83.pages.dev/), enter a public GitHub username and choose **Unwrap**. No sign-in is required. **Edition year** defaults to the current UTC year and goes back to 2008. A link like [/2024](https://github-wrapped-e83.pages.dev/2024) keeps that year across stories, dashboards and comparisons. **Watch a demo** uses synthetic data.
+
+### 2026 Showcase
+
+[Explore BrenoFariasDaSilva’s dashboards, story, badges and downloadable cards](examples/2026/BrenoFariasdaSilva/README.md). Compare the [dated snapshot with ManoelCampos](examples/2026/BrenoFariasdaSilva/compare.md) with the [live results](https://github-wrapped-e83.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026).
 
 ## Requirements
 
@@ -187,13 +178,28 @@ docker run --rm -p 3000:3000 --env-file .env -v wrapped-data:/app/data git-wrapp
 
 For public deployment, serve behind HTTPS and a reverse proxy, restrict the token, and provide persistent writable `DATA_DIR` if needed. The default development proxy expects the API at `localhost:3000`; if you change `PORT`, update `proxy.conf.json` accordingly. The Node API and static UI can be served on the same origin in production. The local rate limiter uses connection IP temporarily in memory (not persisted); behind a proxy, configure per-client rate limiting at that trusted proxy. The JSON analytics store is intended for one Node instance, not concurrent multi-instance writes; use a database for multi-instance deployments. No server-side account/session system or actual sponsor-payment flow is included.
 
+### Cloudflare Pages
+
+Connect the repository root to Pages with production branch `main`, Node 22.12+ or 24, build command `npm run build` and output `dist/git-wrapped/browser`. Pages compiles `functions/` separately. Keep SPA fallback enabled. The build copies `public/_routes.json` to route only API requests to Functions. On each preview URL, check `/api/config`, a public profile and an SVG card.
+
+**Keep production and preview builds and runtime [bindings](https://developers.cloudflare.com/pages/functions/bindings/) credential-free.** Pages reads public GitHub pages anonymously. The installation dashboard, feed and writes are disabled. Usernames can appear in infrastructure logs and avatars load from GitHub. See the [privacy policy](https://github-wrapped-e83.pages.dev/privacy).
+
+| Limit | Pages behavior |
+| --- | --- |
+| [Workers Free](https://developers.cloudflare.com/workers/platform/limits/) | 100,000 requests per day and 10 ms CPU per invocation. Large profiles can exceed the CPU budget. |
+| Upstream | 300 public repositories (10 pages), 800,000 bytes per response and a 15-second timeout. Throttling, changed markup or incomplete results can fail a lookup. Real profiles never fall back to demo data. |
+| Per isolate | Four active lookups and four queued for up to four seconds. Seven more requests may share each lookup. Active work times out after 16 seconds. Overload returns 503. |
+| Per client per minute | 12 stats requests, 12 SVG requests across both routes and 12 upstream lookups combined. Limits reset across isolates. Each isolate clears its in-memory IP counters on the first valid profile or card request in a later UTC minute or when discarded. |
+| Caching | Each isolate keeps up to 64 results for 15 minutes by username and year. Browsers reuse up to 16 pending or successful lookups and cache successful SVGs for five minutes. Failures are dropped. |
+| Featured cards | Two previews load at a time. Switching years within a minute may show linked artwork until the next preview window. |
+
 ## Architecture
 
 ```text
 src/app/
   core/              HTTP adapter and navigation helpers
   shared/            Forms, charts, globe, card studio, navigation
-  pages/             Landing, story, public profile, compare, guide, sponsor
+  pages/             Landing, story, public profile, compare, guide, sponsor, privacy
 server/
   public.mjs         Anonymous Pages and showcase data source
   github.mjs         Node GitHub GraphQL integration and cache
@@ -219,7 +225,7 @@ tests/              Node tests + Playwright browser tests
 | `/profiles/octocat?year=2025` | Public profile and card studio |
 | `/compare?a=octocat&b=torvalds&year=2025` | Compare two users |
 | `/compare?mock=1&year=2025` | Synthetic comparison |
-| `/guide`, `/github-wrapped-2026`, `/sponsor` | Information |
+| `/guide`, `/github-wrapped-2026`, `/sponsor`, `/privacy` | Information |
 
 ### API
 
@@ -237,7 +243,7 @@ tests/              Node tests + Playwright browser tests
 ## Data Semantics and Limitations
 
 - GitHub's calendar counts contributions (commits, pull requests, issues, etc.). The reference often labels this number “commits”; we deliberately distinguish it from `totalCommitContributions`. Calendar totals and streaks refer to the selected year; the current year ends at today's UTC date. The weekday peak is the total across all instances of a weekday, not the average per instance.
-- Stars and languages are current snapshots across the account's owned public repositories, not a record of stars gained or code written in the chosen year. On Node, language percentages use the full returned code-byte total; top five are displayed. GitHub limits each repository's language connection to the first 100 language entries. Repositories are paginated up to 5,000; exceeding the limit returns an explicit error. Forks owned by the user are included.
+- Stars and languages are current snapshots across the account's owned public repositories, not a record of stars gained or code written in the chosen year. On Node, language percentages use the full returned code-byte total; top five are displayed. GitHub limits each repository's language connection to the first 100 language entries. On Node, repositories are paginated up to 5,000; exceeding the limit returns an explicit error. Forks owned by the user are included. Pages counts each classified repository once by primary language and cannot report commit-only totals.
 - Calendar counts may include anonymised private contribution counts if publicly displayed by the profile. For Node, a public-only operator credential is required to avoid exposing private data. No private repository names or source code are requested.
 - Activity ranks and power titles are heuristic. No global GitHub activity distribution is available, so ranks are labelled estimates, not factual percentile claims.
 - The Node analytics dashboard is for **this installation** only. The original site's live users, PostHog data, and global count are unavailable. The total is wrap events, not unique users. Recent usernames are opt-in, retained up to 30 days (with a 20,000-event capacity). IP addresses are not written to analytics storage. Country data is disabled unless the operator sets `COUNTRY_HEADER` behind a trusted proxy that strips untrusted values. A local counter is not fraud-proof, and is not a concurrent-session count.
@@ -247,7 +253,7 @@ tests/              Node tests + Playwright browser tests
 ## Results and Validation
 
 - At the December 11, 2026 integration checkpoint (`2fd6389`), the committed `package-lock.json` installed with `npm ci`; 51 Node tests, the TypeScript check, Angular AOT build, 26 desktop/mobile Chromium tests, and the Docker image build passed in GitHub Actions. A separate local container smoke test confirmed non-root runtime and health, demo, and deep-link routes. All 80 layout/theme/size SVG cards were decoded and rasterized to PNG at their native dimensions during integration.
-- These automated checks use fixtures or demo data. CI does not run live GitHub integration. A December 11 follow-up with a public-data-only token verified 2025 and 2026 statistics for two public accounts, direct GraphQL commit and public-repository counts, a live story and comparison, SVG card output, and a 1080 × 1920 browser PNG export. Run the commands above to validate a new checkout; use a public-data-only `GITHUB_TOKEN` in the ignored local `.env` for live checks.
+- These automated checks use fixtures or demo data. Pull request checks use no live GitHub integration. A December 11 follow-up with a public-data-only token verified 2025 and 2026 statistics for two public accounts, direct GraphQL commit and public-repository counts, a live story and comparison, SVG card output, and a 1080 × 1920 browser PNG export. Run the commands above to validate a new checkout; use a public-data-only `GITHUB_TOKEN` in the ignored local `.env` for live checks.
 - The original site was inspected through its public landing page, public profile pages, guide, and API source; client-rendered animation pixels could not be inspected directly. This is a feature-oriented reimplementation, not a verified pixel-perfect clone.
 
 ## How to Cite?
