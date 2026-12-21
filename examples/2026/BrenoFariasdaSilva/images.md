@@ -1,37 +1,29 @@
 # Shareable images
 
-[2026 index](README.md) · @BrenoFariasdaSilva · Public snapshot as of 2026-12-20 UTC · Calendar through 2026-12-20
+[2026 index](README.md) · [@BrenoFariasDaSilva](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-21 UTC at 19:06:16 · Calendar through 2026-12-21
 
-Save these SVGs or export PNGs from the [profile](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasdaSilva?year=2026). The links follow the latest refresh on main. Use a commit permalink to freeze a snapshot.
+Save an SVG or PNG below, or customize a card on the [profile](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026). The links follow the latest refresh on main. Use a commit permalink to freeze a snapshot.
 
-### bento · Festival on ink · 1080 × 1920
+### [Bento · Festival on ink · 1080 × 1920](bento.md)
 
-![bento card](bento.svg)
+[SVG](bento.svg) · [PNG](bento.png) · [Live SVG](https://github-wrapped-e83.pages.dev/api/card?username=BrenoFariasDaSilva&year=2026&style=bento&theme=festival&size=story)
 
-```markdown
-![bento card](https://raw.githubusercontent.com/BrenoFariasdaSilva/GitHub-Wrapped/main/examples/2026/BrenoFariasdaSilva/bento.svg)
-```
+<img src="bento.png" alt="BrenoFariasDaSilva 2026 Bento card" width="420">
 
-### poster · Commit green · 1080 × 1080
+### [Poster · Commit green · 1080 × 1080](poster.md)
 
-![poster card](poster.svg)
+[SVG](poster.svg) · [PNG](poster.png) · [Live SVG](https://github-wrapped-e83.pages.dev/api/card?username=BrenoFariasDaSilva&year=2026&style=poster&theme=green&size=square)
 
-```markdown
-![poster card](https://raw.githubusercontent.com/BrenoFariasdaSilva/GitHub-Wrapped/main/examples/2026/BrenoFariasdaSilva/poster.svg)
-```
+<img src="poster.png" alt="BrenoFariasDaSilva 2026 Poster card" width="420">
 
-### headline · Ink × lime · 1200 × 900
+### [Headline · Sunset · 1200 × 900](headline.md)
 
-![headline card](headline.svg)
+[SVG](headline.svg) · [PNG](headline.png) · [Live SVG](https://github-wrapped-e83.pages.dev/api/card?username=BrenoFariasDaSilva&year=2026&style=headline&theme=sunset&size=wide)
 
-```markdown
-![headline card](https://raw.githubusercontent.com/BrenoFariasdaSilva/GitHub-Wrapped/main/examples/2026/BrenoFariasdaSilva/headline.svg)
-```
+<img src="headline.png" alt="BrenoFariasDaSilva 2026 Headline card" width="420">
 
-### og · Graphite · 1200 × 630
+### [OG · Graphite · 1200 × 630](og.md)
 
-![og card](og.svg)
+[SVG](og.svg) · [PNG](og.png) · [Live SVG](https://github-wrapped-e83.pages.dev/api/card?username=BrenoFariasDaSilva&year=2026&style=og&theme=graphite&size=embed)
 
-```markdown
-![og card](https://raw.githubusercontent.com/BrenoFariasdaSilva/GitHub-Wrapped/main/examples/2026/BrenoFariasdaSilva/og.svg)
-```
+<img src="og.png" alt="BrenoFariasDaSilva 2026 OG card" width="420">

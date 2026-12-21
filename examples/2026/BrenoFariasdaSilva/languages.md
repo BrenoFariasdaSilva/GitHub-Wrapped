@@ -1,6 +1,8 @@
 # Primary languages
 
-[2026 index](README.md) · @BrenoFariasdaSilva · Public snapshot as of 2026-12-20 UTC · Calendar through 2026-12-20
+[2026 index](README.md) · [@BrenoFariasDaSilva](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-21 UTC at 19:06:16 · Calendar through 2026-12-21
+
+![Language distribution](screenshots/languages.png)
 
 Each public repository with a primary language gets one vote. Unclassified repositories are excluded. The top five shares use all classified repositories as the denominator and are rounded.
 
