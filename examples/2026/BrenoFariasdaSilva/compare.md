@@ -1,6 +1,6 @@
 # Compare two profiles
 
-[2026 index](README.md) · [@BrenoFariasDaSilva](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-21 UTC at 19:06:16 · Calendar through 2026-12-21
+[2026 index](README.md) · [@BrenoFariasDaSilva](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-21 UTC at 19:52:12 · Calendar through 2026-12-21
 
 [Open the live comparison](https://github-wrapped-e83.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026) · [Breno’s profile](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · [Manoel’s profile](https://github-wrapped-e83.pages.dev/profiles/ManoelCampos?year=2026)
 
@@ -8,7 +8,7 @@
 
 | Metric | BrenoFariasDaSilva | ManoelCampos |
 | --- | ---: | ---: |
-| Calendar contributions | 11,793 | 2,586 |
+| Calendar contributions | 11,854 | 2,586 |
 | Longest streak in days | 72 | 14 |
 | Active days | 333 | 81 |
 | Current repository stars | 300 | 906 |
