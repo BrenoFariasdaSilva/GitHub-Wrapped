@@ -97,7 +97,7 @@ An independent Angular recreation of the publicly visible features of [git-wrapp
 
 ### 2026 Showcase
 
-[Explore BrenoFariasDaSilva’s dashboards, story, badges and downloadable cards](examples/2026/BrenoFariasdaSilva/README.md). Compare the [dated snapshot with ManoelCampos](examples/2026/BrenoFariasdaSilva/compare.md) with the [live results](https://github-wrapped-e83.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026).
+[Explore BrenoFariasDaSilva’s dashboards, story, badges and downloadable cards](examples/2026/BrenoFariasdaSilva/README.md). See the [daily refresh](examples/2026/BrenoFariasdaSilva/README.md#refresh) or compare the [dated snapshot with ManoelCampos](examples/2026/BrenoFariasdaSilva/compare.md) with the [live results](https://github-wrapped-e83.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026).
 
 ## Requirements
 

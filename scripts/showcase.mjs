@@ -16,6 +16,10 @@ for (const [i, account] of accounts.entries()) {
     assert.equal(account.profile.login, [login, other][i]);
     assert.equal(account.year, year);
     assert.equal(account.asOf, date < '2026-12-31' ? date : '2026-12-31');
+    for (const language of account.languages) {
+        // Only plain language labels may enter Markdown tables or cards.
+        assert.ok(/^[\p{L}\p{N} .#&+_-]{1,64}$/u.test(language.name));
+    }
     for (const series of [account.days, account.months, account.weekdays]) {
         assert.equal(series.reduce((sum, row) => sum + row.count, 0), account.total);
     }
@@ -234,6 +238,16 @@ Public GitHub data as of **${date} UTC** at ${captured}. Calendar through ${s.as
 ${pages.join('\n')}
 
 ## Refresh
+
+[Refresh 2026 showcase](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/actions/workflows/showcase.yml) runs daily at **00:00 Brasília time** (\`America/Sao_Paulo\`). GitHub [can delay or skip scheduled runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). The calendar stays fixed to 2026. Each run rebuilds the dashboards, comparison, account badges, cards and images together. Project badges and live embeds update independently.
+
+Each refresh opens a branch and a PR assigned to **BrenoFariasdaSilva**. If GitHub asks, review the generated changes and select **Approve workflows to run** on the PR. The [merge workflow](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/actions/workflows/showcase-merge.yml) requires successful validation, a passing Cloudflare Pages check and the original commit from the trusted refresh. It removes the branch after merging.
+
+Generation has read-only access. Publication uses GitHub’s temporary repository token with **Allow GitHub Actions to create and approve pull requests** enabled. No workflow approves its own PR. No personal token or Pages secret is needed.
+
+If a run fails, the previous snapshot stays published. Resolve any open refresh PR first. For a stale base or an expired commit marker (seven days), close the superseded PR, delete its branch and use **Run workflow** on \`main\` for a fresh snapshot.
+
+### Local refresh
 
 From the repository root with Node 22.12+ or 24, run
 
