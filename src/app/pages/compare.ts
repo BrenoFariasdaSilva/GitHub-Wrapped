@@ -31,21 +31,35 @@ export class ComparePage implements OnInit, OnDestroy {
     rows = computed(() => { const p = this.pair(); if (!p)
         return []; return [{ name: 'Contributions', a: p[0].total, b: p[1].total }, { name: 'Longest streak (days)', a: p[0].longestStreak, b: p[1].longestStreak }, { name: 'Active days', a: p[0].activeDays, b: p[1].activeDays }, { name: 'Repository stars', a: p[0].stars, b: p[1].stars }]; });
     score = computed(() => this.rows().reduce((a, r) => { a[r.a > r.b ? 0 : r.b > r.a ? 1 : 2]++; return a; }, [0, 0, 0]));
-    ngOnInit() { this.sub = this.route.queryParamMap.subscribe(q => { this.year.set(parseYear(q.get('year'))); this.selectedYear = this.year(); this.left = q.get('a') ?? ''; this.right = q.get('b') ?? ''; void this.load(q.get('mock') === '1'); }); }
+    ngOnInit() {
+        let submitted: { left: string; right: string } | undefined;
+        this.sub = this.route.queryParamMap.subscribe(q => {
+            this.year.set(parseYear(q.get('year')));
+            this.selectedYear = this.year();
+            const left = q.get('a') ?? '', right = q.get('b') ?? '';
+            // Changing editions must neither discard nor submit edited names.
+            if (submitted?.left !== left || submitted.right !== right) {
+                this.left = left;
+                this.right = right;
+                submitted = { left, right };
+            }
+            void this.load(q.get('mock') === '1', left, right);
+        });
+    }
     ngOnDestroy() { this.generation++; this.sub?.unsubscribe(); }
     submit() { const a = this.left.trim().replace(/^@/, ''), b = this.right.trim().replace(/^@/, ''); if (!validLogin(a) || !validLogin(b)) {
         this.error.set('Enter two valid GitHub usernames.');
         return;
     } void this.router.navigate(['/compare'], { queryParams: { a, b, year: this.selectedYear } }); }
-    async load(mock: boolean) { const id = ++this.generation; this.error.set(''); this.pair.set(null); this.status.set(''); this.loading.set(false); if (!mock && !this.left && !this.right)
-        return; if (!mock && (!validLogin(this.left) || !validLogin(this.right))) {
+    async load(mock: boolean, left: string, right: string) { const id = ++this.generation; this.error.set(''); this.pair.set(null); this.status.set(''); this.loading.set(false); if (!mock && !left && !right)
+        return; if (!mock && (!validLogin(left) || !validLogin(right))) {
         this.error.set('Enter two valid GitHub usernames.');
         return;
     } this.loading.set(true); try {
         const y = this.year(), p: [
             Stats,
             Stats
-        ] = mock ? [demoStats(y, 0), demoStats(y, 1)] : await Promise.all([this.api.stats(this.left, y), this.api.stats(this.right, y)]);
+        ] = mock ? [demoStats(y, 0), demoStats(y, 1)] : await Promise.all([this.api.stats(left, y), this.api.stats(right, y)]);
         if (id === this.generation)
             this.pair.set(p);
     }
