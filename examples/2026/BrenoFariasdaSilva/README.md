@@ -1,20 +1,44 @@
-# BrenoFariasdaSilva · 2026
+# BrenoFariasDaSilva · 2026
 
-Public GitHub data as of **2026-12-20 UTC**. Calendar through 2026-12-20. Interactive pages and project badges change over time.
+Public GitHub data as of **2026-12-21 UTC** at 19:06:16. Calendar through 2026-12-21. Interactive pages and project badges change over time.
+
+[Dashboard](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · [Watch the story](https://github-wrapped-e83.pages.dev/story/2026/BrenoFariasDaSilva) · [Compare with ManoelCampos](https://github-wrapped-e83.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026)
 
 ![2026 overview](og.svg)
 
+## Explore the snapshot
+
 - [Year in code](overview.md)
+- [Compare two profiles](compare.md)
 - [Contribution heatmap](heatmap.md)
 - [Streaks](streaks.md)
 - [Monthly and weekday activity](activity.md)
 - [Repositories and stars](repositories.md)
 - [Primary languages](languages.md)
 - [Story](story.md)
-- [SVG cards](cards.md)
+- [Installation activity](installation.md)
+- [Activity tier](power.md)
+- [Bento card](bento.md)
+- [Poster card](poster.md)
+- [Headline card](headline.md)
+- [OG card](og.md)
+- [Card studio](cards.md)
+- [README and web embeds](embeds.md)
 - [Badges](badges.md)
 - [Shareable images](images.md)
 
 ## Refresh
 
-From the repository root run `node scripts/showcase.mjs` with Node 22 or 24. This reads the public GitHub calendar and paginated repository list anonymously. Compare the sum in [days.csv](days.csv) with the [calendar](https://github.com/users/BrenoFariasdaSilva/contributions?from=2026-01-01&to=2026-12-20) and review the repository totals and generated diff before publishing. No demo fallback is used.
+From the repository root with Node 22.12+ or 24, run
+
+```sh
+npm ci
+npx playwright install chromium
+npm run build
+node scripts/showcase.mjs
+npm test
+```
+
+The generator reads both public contribution calendars and paginated repository lists anonymously. It renders the local production build in Chromium with those same results and public avatars. No demo fallback is used. Live links can change independently.
+
+Compare the totals in [both daily series](comparison.csv) with [Breno’s calendar](https://github.com/users/BrenoFariasDaSilva/contributions?from=2026-01-01&to=2026-12-21) and [Manoel’s calendar](https://github.com/users/ManoelCampos/contributions?from=2026-01-01&to=2026-12-21). Review repository totals, images and the generated diff before publishing.

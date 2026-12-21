@@ -48,7 +48,11 @@ An interactive GitHub Year in Review built with Angular, featuring personalized 
 
 Open [GitHub Wrapped on Pages](https://github-wrapped-e83.pages.dev/), use the **Edition year** dropdown in the header (2008 through the current UTC year, selected by default), enter a public GitHub username and choose **Unwrap**. Skip to cards to download a PNG, copy Markdown or open the full dashboard. Open an earlier edition such as [/2024](https://github-wrapped-e83.pages.dev/2024) to keep that calendar year through stories, profiles, comparisons and the return home. Repository metrics remain a current snapshot. Visitors never need to sign in. **Watch a demo** uses labeled synthetic data.
 
-[Explore Breno’s 2026 showcase](examples/2026/BrenoFariasdaSilva/README.md) for the dated calendar, streaks, activity, repositories, languages, story, cards, badges and shareable SVGs. Refresh with `node scripts/showcase.mjs` and verify the data as described in the index.
+### [2026 showcase · BrenoFariasDaSilva](examples/2026/BrenoFariasdaSilva/README.md)
+
+[Profile dashboard](examples/2026/BrenoFariasdaSilva/overview.md) · [Story](examples/2026/BrenoFariasdaSilva/story.md) · [Compare with ManoelCampos](examples/2026/BrenoFariasdaSilva/compare.md) · [Open live comparison](https://github-wrapped-e83.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026)
+
+Explore the [calendar](examples/2026/BrenoFariasdaSilva/heatmap.md), [streaks](examples/2026/BrenoFariasdaSilva/streaks.md), [monthly and weekday activity](examples/2026/BrenoFariasdaSilva/activity.md), [stars](examples/2026/BrenoFariasdaSilva/repositories.md) and [languages](examples/2026/BrenoFariasdaSilva/languages.md). Copy [badges](examples/2026/BrenoFariasdaSilva/badges.md) or [live embeds](examples/2026/BrenoFariasdaSilva/embeds.md), download [SVG and PNG cards](examples/2026/BrenoFariasdaSilva/images.md), or [refresh the snapshot](examples/2026/BrenoFariasdaSilva/README.md#refresh).
 
 ## Cloudflare Pages
 

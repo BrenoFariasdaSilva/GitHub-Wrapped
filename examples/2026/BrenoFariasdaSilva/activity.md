@@ -1,8 +1,12 @@
 # Monthly and weekday activity
 
-[2026 index](README.md) · @BrenoFariasdaSilva · Public snapshot as of 2026-12-20 UTC · Calendar through 2026-12-20
+[2026 index](README.md) · [@BrenoFariasDaSilva](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-21 UTC at 19:06:16 · Calendar through 2026-12-21
 
-**November** led the months and **Saturday** led weekdays by total contributions. The last month includes only observed dates.
+**November** led the months and **Saturday** led weekdays by total contributions. The last month includes only observed dates. The two tables group the same 11,793 contributions in different ways.
+
+## Monthly totals
+
+![Contributions by month](screenshots/best-month.png)
 
 | Period | Contributions |
 | --- | ---: |
@@ -17,12 +21,16 @@
 | September | 592 |
 | October | 476 |
 | November | 2,481 |
-| December | 1,128 |
+| December | 1,326 |
+
+## Weekday totals
+
+![Contributions by weekday](screenshots/best-day.png)
 
 | Period | Contributions |
 | --- | ---: |
-| Sunday | 1,409 |
-| Monday | 1,524 |
+| Sunday | 1,416 |
+| Monday | 1,715 |
 | Tuesday | 1,439 |
 | Wednesday | 1,034 |
 | Thursday | 1,354 |

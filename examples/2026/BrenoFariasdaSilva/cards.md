@@ -1,11 +1,7 @@
-# SVG cards
+# Card studio
 
-[2026 index](README.md) · @BrenoFariasdaSilva · Public snapshot as of 2026-12-20 UTC · Calendar through 2026-12-20
+[2026 index](README.md) · [@BrenoFariasDaSilva](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-21 UTC at 19:06:16 · Calendar through 2026-12-21
 
-[Open the card studio](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasdaSilva?year=2026) to choose a layout, palette and size. This live embed refreshes independently of the dated files. GitHub may cache it.
+![Four card layouts in the studio](screenshots/studio.png)
 
-```markdown
-![Live Wrapped](https://github-wrapped-e83.pages.dev/api/card?username=BrenoFariasdaSilva&year=2026&style=bento&theme=festival&size=embed)
-```
-
-[Browse all four rendered layouts](images.md)
+[Open the card studio](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) and choose [Bento](bento.md), [Poster](poster.md), [Headline](headline.md) or [OG](og.md). Try any of the five palettes, including Sunset. Download a story, square or wide PNG. [Browse rendered layouts](images.md) or [copy a live embed](embeds.md).
