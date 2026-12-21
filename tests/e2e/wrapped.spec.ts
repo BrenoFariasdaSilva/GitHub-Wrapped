@@ -1,3 +1,4 @@
+import { demoStats } from '../../shared/stats.mjs';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 test('home, demo story, navigation, card options and PNG export', async ({ page }) => {
@@ -126,8 +127,8 @@ test('late sponsor configuration keeps the card finale selected', async ({ page 
     await expect(page.locator('.story-final')).toBeVisible();
 });
 
-test('opted-in wrap records consent and shows public embed controls', async ({ page, request }) => {
-    const stats = await (await request.get('/api/demo?year=2025')).json();
+test('opted-in wrap records consent and shows public embed controls', async ({ page }) => {
+    const stats = demoStats(2025);
     stats.demo = false;
     stats.profile = { ...stats.profile, login: 'octocat', name: 'Octocat', url: 'https://github.com/octocat' };
     await page.route('**/api/stats?*', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(stats) }));
@@ -156,8 +157,8 @@ test('opted-in wrap records consent and shows public embed controls', async ({ p
     expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([1200, 630]);
 });
 
-test('comparison counts equal metrics as ties', async ({ page, request }) => {
-    const stats = await (await request.get('/api/demo?year=2025')).json();
+test('comparison counts equal metrics as ties', async ({ page }) => {
+    const stats = demoStats(2025);
     stats.demo = false;
     await page.route('**/api/stats?*', route => {
         const login = new URL(route.request().url()).searchParams.get('username');
@@ -170,8 +171,8 @@ test('comparison counts equal metrics as ties', async ({ page, request }) => {
     await expect(page.locator('.duel-row .winner')).toHaveCount(0);
 });
 
-test('late comparison responses cannot replace a newer pair', async ({ page, request }) => {
-    const stats = await (await request.get('/api/demo?year=2025')).json();
+test('late comparison responses cannot replace a newer pair', async ({ page }) => {
+    const stats = demoStats(2025);
     stats.demo = false;
     let release!: () => void;
     const gate = new Promise<void>(resolve => { release = resolve; });
@@ -232,9 +233,33 @@ test('Pages loads six lazy featured cards two at a time and advances past a fail
     await expect.poll(() => page.locator('img.feature-real').evaluateAll(images =>
         images.filter(image => (image as HTMLImageElement).naturalWidth > 0).length)).toBe(5);
     expect(names.size).toBe(6);
+    await page.getByRole('link', { name: 'Missed 2025?', exact: false }).click();
+    await expect(page.locator('.feature-art')).toHaveCount(6);
     await page.goto('/2025');
     await page.locator('.feature-grid').scrollIntoViewIfNeeded();
     await expect.poll(() => page.locator('img.feature-real').evaluateAll(images =>
         images.filter(image => (image as HTMLImageElement).naturalWidth > 0).length)).toBe(6);
     expect(peak).toBeLessThanOrEqual(2);
+});
+
+test('reuse successful profiles across stories, profiles and comparisons, retry errors', async ({ page }) => {
+    const sample = demoStats();
+    const calls: string[] = [];
+    await page.route('**/api/stats?*', route => {
+        const login = new URL(route.request().url()).searchParams.get('username')!.toLowerCase();
+        calls.push(login);
+        if (calls.length === 1) return route.fulfill({ status: 429, json: { error: 'Busy' } });
+        return route.fulfill({ json: { ...sample, demo: false, profile: { ...sample.profile, login } } });
+    });
+    await page.goto('/story/' + new Date().getUTCFullYear() + '/Alice');
+    await page.getByRole('button', { name: 'Retry' }).click();
+    await page.getByRole('button', { name: 'Skip to cards' }).click();
+    await page.getByRole('link', { name: 'Public profile' }).click();
+    await expect(page.locator('.profile-hero')).toBeVisible();
+    await page.getByLabel('Git Wrapped home').click();
+    await page.locator('input[name=a]').fill('ALICE');
+    await page.locator('input[name=b]').fill('Bob');
+    await page.locator('.compare-form button').click();
+    await expect(page.locator('.duel')).toBeVisible();
+    expect(calls).toEqual(['alice', 'alice', 'bob']);
 });

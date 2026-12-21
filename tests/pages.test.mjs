@@ -67,8 +67,9 @@ test('Pages isolates profiles and years, reuses stats across SVG aliases and res
     assert.equal((await (await run(h, 'stats?username=bob')).json()).login, 'bob');
     assert.equal((await (await run(h, 'stats?username=alice&year=2025')).json()).year, 2025);
     assert.equal(calls, 3);
-    for (let i = 5; i < 12; i++) assert.equal((await request('stats')).status, 200);
-    assert.equal((await request('card')).status, 429);
+    for (let i = 3; i < 12; i++) assert.equal((await request('stats')).status, 200);
+    assert.equal((await request('stats')).status, 429);
+    assert.equal((await request('card')).status, 200);
     time += 60000;
     assert.equal((await request('stats')).status, 200);
     time += 900000;
@@ -125,7 +126,7 @@ test('duplicates share one lookup across routes and casing but render separately
     assert.equal(wide.headers.get('cache-control'), 'private, max-age=300');
     assert.match(await wide.text(), /height="900"/);
     assert.match(await story.text(), /height="1920"/);
-    for (let i = 3; i < 12; i++) assert.equal((await run(h, requests[0])).status, 200);
+    for (let i = 1; i < 12; i++) assert.equal((await run(h, requests[0])).status, 200);
     assert.equal((await run(h, requests[0])).status, 429);
 });
 
@@ -159,4 +160,17 @@ test('duplicate waiters are capped and share safe failures without poisoning ret
     }
     assert.equal(calls, 1);
     assert.equal((await request()).status, 200);
+});
+
+test('SVG aliases share a quota and cannot multiply cold work or consume cached profile reads', async () => {
+    let loads = 0;
+    const h = createHandler(async login => { loads++; return fixture(login); }, clock);
+    for (let i = 0; i < 12; i++) {
+        const route = i % 2 ? 'card' : 'github/wrapped-card';
+        assert.equal((await run(h, route + '?username=user' + i)).status, 200);
+    }
+    assert.equal((await run(h, 'card?username=user0')).status, 429);
+    assert.equal((await run(h, 'stats?username=user0')).status, 200);
+    assert.equal((await run(h, 'stats?username=another')).status, 429);
+    assert.equal(loads, 12);
 });
