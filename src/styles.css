@@ -31,6 +31,9 @@ small,.small{font-size:.8rem}
 .brand-mark{display:grid;place-items:center;background:var(--accent);color:var(--ink);width:32px;height:32px;border-radius:8px;font-size:23px}
 .header nav,.footer nav,.link-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .header nav a{font-size:.86rem;color:var(--muted)}
+.header .edition{position:relative}
+.header .edition::after{content:"";position:absolute;right:14px;top:40%;width:6px;height:6px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.header select.pill{appearance:none;cursor:pointer;min-height:44px;font-size:1rem;color-scheme:dark;padding-right:34px}
 .header .pill,.rank-pill{border:1px solid var(--line);padding:8px 13px;border-radius:999px;color:var(--accent)}
 .eyebrow{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;text-transform:uppercase;letter-spacing:.11em;font-size:.73rem;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:8px;line-height:1.5}
 .live-dot{display:inline-block;background:var(--accent);width:8px;height:8px;border-radius:50%;box-shadow:0 0 12px var(--accent);animation:pulse 2.4s infinite}
@@ -254,7 +257,7 @@ dd small{display:block;font-weight:400;color:var(--muted);margin-top:5px}
 .header nav a:first-child{display:none}
 }
 @media(max-width:520px){
-.header{min-height:68px}
+.header{min-height:68px;gap:8px;flex-wrap:wrap}
 .brand{font-size:.83rem}
 .header nav a:nth-child(2){display:none}
 .hero h1{font-size:clamp(3.5rem,17vw,5.2rem)}

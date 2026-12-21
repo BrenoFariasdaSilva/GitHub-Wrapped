@@ -278,3 +278,41 @@ test('historical editions survive story, guide and home navigation', async ({ pa
     await page.goto('/2024?year=2025');
     await expect(page.getByRole('link', { name: 'Watch a demo' })).toHaveAttribute('href', '/story/2024/demo?mock=1');
 });
+
+test('edition dropdown defaults to UTC year and retains form and route context', async ({ page }) => {
+    await page.route('**/api/config', route => route.fulfill({ json: { dataAvailable: false } }));
+    const current = new Date().getUTCFullYear();
+    const selector = page.getByRole('combobox', { name: 'Edition year', exact: true });
+    await page.goto('/');
+    await expect(selector).toHaveValue(String(current));
+    await expect(selector.locator('option')).toHaveText(
+        Array.from({ length: current - 2007 }, (_, i) => String(2008 + i))
+    );
+    await page.locator('input[name=username]').fill('octocat');
+    await selector.selectOption('2008');
+    await expect(page.getByRole('button', { name: 'Unwrap 2008' })).toBeVisible();
+    await expect(page.locator('input[name=username]')).toHaveValue('octocat');
+    await page.reload();
+    await expect(selector).toHaveValue('2008');
+    await page.goto('/2024');
+    await selector.selectOption('2025');
+    await expect(page).toHaveURL('/2025');
+    await page.goBack();
+    await expect(selector).toHaveValue('2024');
+    await page.goto('/profiles/demo?mock=1&year=2025');
+    await selector.selectOption('2024');
+    await expect(page.locator('.profile-hero a.primary')).toHaveAttribute('href', '/story/2024/demo?mock=1');
+    await page.goto('/compare?year=2025');
+    await page.locator('[name=left]').fill('octocat');
+    await page.locator('[name=right]').fill('torvalds');
+    await selector.selectOption('2024');
+    await expect(page).toHaveURL('/compare?year=2024');
+    await expect(page.locator('[name=left]')).toHaveValue('octocat');
+    await expect(page.locator('[name=right]')).toHaveValue('torvalds');
+    await expect(page.locator('.duel')).toHaveCount(0);
+    await page.goto('/compare?mock=1&year=2024');
+    await selector.selectOption('2008');
+    await expect(page.locator('.duel')).toBeVisible();
+    await expect(page.locator('select[name=year] option:checked')).toHaveText('2008');
+    await expect(page.locator('.duel a').first()).toHaveAttribute('href', /story\/2008\//);
+});

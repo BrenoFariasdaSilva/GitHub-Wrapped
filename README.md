@@ -46,7 +46,7 @@ An interactive GitHub Year in Review built with Angular, featuring personalized 
 
 ## Try GitHub Wrapped
 
-Open [GitHub Wrapped on Pages](https://github-wrapped-e83.pages.dev/), select an edition (or open [/2026](https://github-wrapped-e83.pages.dev/2026)), enter a public GitHub username and choose **Unwrap**. Skip to cards to download a PNG, copy Markdown or open the full dashboard. Open an earlier edition such as [/2024](https://github-wrapped-e83.pages.dev/2024) to keep that calendar year through stories, profiles, comparisons and the return home. Repository metrics remain a current snapshot. Visitors never need to sign in. **Watch a demo** uses labeled synthetic data.
+Open [GitHub Wrapped on Pages](https://github-wrapped-e83.pages.dev/), use the **Edition year** dropdown in the header (2008 through the current UTC year, selected by default), enter a public GitHub username and choose **Unwrap**. Skip to cards to download a PNG, copy Markdown or open the full dashboard. Open an earlier edition such as [/2024](https://github-wrapped-e83.pages.dev/2024) to keep that calendar year through stories, profiles, comparisons and the return home. Repository metrics remain a current snapshot. Visitors never need to sign in. **Watch a demo** uses labeled synthetic data.
 
 [Explore Breno’s 2026 showcase](examples/2026/BrenoFariasdaSilva/README.md) for the dated calendar, streaks, activity, repositories, languages, story, cards, badges and shareable SVGs. Refresh with `node scripts/showcase.mjs` and verify the data as described in the index.
 
@@ -93,7 +93,7 @@ An independent Angular recreation of the publicly visible features of [git-wrapp
 
 ## Features
 
-- Responsive landing page, featured profiles, 2025 and arbitrary valid year links (2008 through current UTC year).
+- Responsive landing page, featured profiles, a year selector and direct edition links (2008 through current UTC year).
 - Timed story chapters (intro, contributions, streak, best month, best weekday, stars, languages, activity rank/power, optional sponsor, cards). Manual progress selection, pause, keyboard arrows, space, escape, touch swipe, reduced-motion preference.
 - Contribution heatmap, monthly and weekday bar charts, active days, exact streak dates, separate commit contribution count where available.
 - Public profile pages with all four card layouts (Bento, Poster, Headline, OG), five palettes, and export sizes: story 1080 × 1920, square 1080 × 1080, wide 1200 × 900, plus 1200 × 630 embed.
