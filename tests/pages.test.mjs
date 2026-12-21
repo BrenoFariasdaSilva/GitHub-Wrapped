@@ -174,3 +174,25 @@ test('SVG aliases share a quota and cannot multiply cold work or consume cached 
     assert.equal((await run(h, 'stats?username=another')).status, 429);
     assert.equal(loads, 12);
 });
+
+test('historical public calendars cover the full year and feed the matching card', async () => {
+    const handler = createHandler((login, year) => publicStats(login, year, now, async url => {
+        if (!url.includes('/contributions?')) return new Response(row);
+        const query = new URL(url).searchParams;
+        assert.equal(query.get('from'), year + '-01-01');
+        assert.equal(query.get('to'), year + '-12-31');
+        const dates = demoStats(year, 0, now).days.map(d => day.replace('2026-01-01', d.date));
+        return new Response(dates.join(''));
+    }), clock);
+    for (const [year, count] of [[2008, 366], [2024, 366], [2025, 365]]) {
+        const query = '?username=alice&year=' + year;
+        const stats = await (await run(handler, 'stats' + query)).json();
+        assert.equal(stats.year, year);
+        assert.equal(stats.asOf, year + '-12-31');
+        assert.equal(stats.days.length, count);
+        assert.equal(stats.total, count * 3);
+        const card = await run(handler, 'card' + query);
+        assert.equal(card.status, 200);
+        assert.match(await card.text(), new RegExp(String(year)));
+    }
+});

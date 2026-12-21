@@ -10,7 +10,7 @@
 <h1>Profile unavailable.</h1>
 <p role="alert">{{error()}}</p>
 <button class="primary" (click)="load()">Retry</button>
-<a class="secondary" routerLink="/">Back home</a>
+<a class="secondary" [routerLink]="['/',year()]">Back home</a>
 </section>}
 @else{@if(stats();as s) {
 <section class="profile-hero">

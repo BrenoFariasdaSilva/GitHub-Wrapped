@@ -1,11 +1,11 @@
 <main id="main-content" class="story-page" [class.final-page]="stats()&&step()===last()">
 <header class="story-header">
-<a routerLink="/" class="brand">
+<a [routerLink]="['/',year()]" class="brand">
 <span class="brand-mark">⌘</span> GitHub Wrapped <b>{{year()}}</b>
 </a>
 <div class="story-actions">@if(stats()&&step()!==last()) {
 <button class="small-button" (click)="toggle()" [attr.aria-label]="paused()?'Play story':'Pause story'">{{paused()?'▶ Play':'Ⅱ Pause'}}</button>
-<button class="small-button" (click)="go(last())">Skip to cards →</button>}<a class="small-button" routerLink="/" aria-label="Close story">✕</a>
+<button class="small-button" (click)="go(last())">Skip to cards →</button>}<a class="small-button" [routerLink]="['/',year()]" aria-label="Close story">✕</a>
 </div>
 </header>@if(loading()) {
 <section class="loading-state" role="status">
@@ -21,7 +21,7 @@
 <p role="alert">{{error()}}</p>
 <div class="link-row">
 <button class="primary" (click)="retry()">Retry →</button>
-<a class="secondary" routerLink="/">Try another username</a>
+<a class="secondary" [routerLink]="['/',year()]">Try another username</a>
 <a class="secondary" [routerLink]="['/story',year(),'demo']" [queryParams]="{mock:1}">Watch demo</a>
 </div>
 </section>}
@@ -42,7 +42,7 @@
 <gw-cards [stats]="s"/>
 <div class="link-row">
 <button class="secondary" (click)="go(0)">↺ Replay</button>@if(!s.demo) {
-<a class="secondary" [routerLink]="['/profiles',s.profile.login]" [queryParams]="{year:s.year}">Public profile →</a>}<a class="primary" routerLink="/">Unwrap another year →</a>
+<a class="secondary" [routerLink]="['/profiles',s.profile.login]" [queryParams]="{year:s.year}">Public profile →</a>}<a class="primary" [routerLink]="['/',year()]">Unwrap another year →</a>
 </div>
 </div>}
 @else{<div class="story-stage" [attr.data-chapter]="chapters()[step()]" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">@for(chapterIndex of [step()];track chapterIndex) {

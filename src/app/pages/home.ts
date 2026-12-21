@@ -42,7 +42,7 @@ export class HomePage implements OnInit, OnDestroy {
 
     ngOnInit() {
         this.sub = combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([params, query]) => {
-            const year = parseYear(params.get('year'));
+            const year = parseYear(params.get('year') ?? query.get('year'));
             if (year !== this.year()) {
                 this.year.set(year);
                 this.previews.set(new Map());
