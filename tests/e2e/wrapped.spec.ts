@@ -366,3 +366,40 @@ test('year wheel opens below the trigger and only commits explicit choices', asy
     });
     await expect(trigger).toHaveText(String(new Date().getUTCFullYear() - 2));
 });
+
+test('privacy policy is directly accessible without profile or tracking requests', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', request => {
+        const url = new URL(request.url());
+        if (url.pathname.startsWith('/api/') || url.hostname !== '127.0.0.1') requests.push(url.pathname);
+    });
+    await page.goto('/privacy');
+    await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
+    await expect(page).toHaveTitle(/Privacy Policy/);
+    await expect(page.locator('main time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/);
+    await expect(page.locator('main')).toContainText('one-minute windows');
+    await expect(page.locator('main')).toContainText('15 minutes');
+    await expect(page.locator('main')).toContainText('five minutes');
+    await expect(page.getByRole('link', { name: 'Cloudflare Privacy Policy' })).toHaveAttribute('href', 'https://www.cloudflare.com/privacypolicy/');
+    await expect(page.getByRole('link', { name: 'GitHub General Privacy Statement' })).toHaveAttribute('href', 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement');
+    await expect(page.locator('main a[rel~="noreferrer"]')).toHaveCount(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(requests).toEqual([]);
+});
+
+test('shared footer carries just the edition to privacy and back', async ({ page }) => {
+    await page.route('**/api/config', route => route.fulfill({ json: { dataAvailable: false } }));
+    const link = page.locator('footer').getByRole('link', { name: 'Privacy Policy', exact: true });
+    for (const path of ['/2024', '/guide?year=2024', '/sponsor?year=2024',
+        '/profiles/demo?mock=1&year=2024', '/compare?mock=1&a=alice&b=bob&year=2024']) {
+        await page.goto(path);
+        await expect(link).toHaveAttribute('href', '/privacy?year=2024');
+    }
+    await link.click();
+    await expect(page).toHaveURL('/privacy?year=2024');
+    await page.reload();
+    await expect(page.locator('header b')).toHaveText('2024');
+    await page.getByLabel('Git Wrapped home').click();
+    await expect(page).toHaveURL('/2024');
+    await expect(page).not.toHaveTitle(/Privacy Policy/);
+});

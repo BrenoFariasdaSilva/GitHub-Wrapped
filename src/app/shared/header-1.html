@@ -4,6 +4,7 @@
 <p>Independent project · Not affiliated with GitHub.<br>Built from public contribution data.</p>
 <nav>
 <a routerLink="/guide" [queryParams]="{year:year()}">Methodology</a>
+<a routerLink="/privacy" [queryParams]="{year:year()}">Privacy Policy</a>
 <a routerLink="/sponsor" [queryParams]="{year:year()}">Sponsor</a>
 @if(year() > 2008) { <a [routerLink]="['/',year()-1]">{{year()-1}} edition</a> }
 </nav>

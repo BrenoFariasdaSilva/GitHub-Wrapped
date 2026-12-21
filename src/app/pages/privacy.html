@@ -1,0 +1,47 @@
+<gw-header [year]="year()" />
+<main id="main-content" class="shell">
+  <p class="eyebrow">Last updated <time datetime="2026-12-21">December 21, 2026</time></p>
+  <h1>Privacy <em>Policy</em></h1>
+  <p class="intro">You can use GitHub Wrapped without signing in. We use public GitHub data to build stories, comparisons and cards. We don’t keep a permanent search history or publish a feed of your searches.</p>
+  <p>This policy covers <strong>github-wrapped-e83.pages.dev</strong>. Other installations can have different settings, including local activity tracking.</p>
+
+  <section>
+    <h2>What happens when you search?</h2>
+    <p>Your browser sends the requested GitHub usernames and year to our server. Live SVG card requests also include display choices like theme and size. Your browser renders customized card previews and PNG downloads locally. Our server requests public contribution calendars and repository information from GitHub without a GitHub token. It doesn’t forward your browser headers to GitHub.</p>
+    <p>Featured cards can load public profiles before you type anything. Your browser also loads avatars directly from GitHub, so GitHub can receive your IP address and browser information.</p>
+  </section>
+
+  <section>
+    <h2>What stays in memory?</h2>
+    <dl>
+      <dt>IP address and request counts</dt>
+      <dd>To limit abuse, the server counts requests by IP address in one-minute windows. Each running instance clears its counters on the first profile or card request in a new minute or when the instance shuts down.</dd>
+      <dt>Public profiles and statistics</dt>
+      <dd>To avoid repeated GitHub requests, a server instance can reuse up to 64 results keyed by username and year for 15 minutes. Visitors requesting the same profile and year may receive the same public result.</dd>
+      <dt>Browser copies</dt>
+      <dd>The app can reuse up to 16 profile lookups in browser memory for five minutes. Your browser may also cache SVG cards privately for five minutes.</dd>
+    </dl>
+    <p>These time windows limit reuse. Expired entries may remain until they’re replaced, cleared or the browser page or server instance closes. The app doesn’t set advertising cookies or save searches in local storage.</p>
+  </section>
+
+  <section>
+    <h2>Links, downloads and sharing</h2>
+    <p>Usernames and years appear in page and request URLs. They can remain in browser history, shared links and infrastructure logs. Anyone with a shared link can see the requested public profile or comparison.</p>
+    <p>Clear your browser history and cache to remove local browsing records. Delete downloaded images separately. Clearing your browser won’t remove copies you’ve shared or records held by service providers.</p>
+  </section>
+
+  <section>
+    <h2>Hosting and public data</h2>
+    <p>Cloudflare hosts this site and processes traffic such as IP addresses and request details to deliver and protect it. Cloudflare and GitHub have their own logging and retention practices. Our cache times don’t determine how long they keep records.</p>
+    <ul>
+      <li><a href="https://www.cloudflare.com/privacypolicy/" rel="noreferrer">Cloudflare Privacy Policy</a></li>
+      <li><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noreferrer">GitHub General Privacy Statement</a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Questions about this policy?</h2>
+    <p>For general questions, use the <a href="https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/issues" rel="noreferrer">project issue tracker</a>. Issues are public. Please leave out personal information, credentials and private links.</p>
+  </section>
+</main>
+<gw-footer [year]="year()" />
