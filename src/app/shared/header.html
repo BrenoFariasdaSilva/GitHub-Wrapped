@@ -8,12 +8,19 @@
 <a routerLink="/guide" [queryParams]="{year:year()}">How it works</a>
 <a routerLink="/sponsor" [queryParams]="{year:year()}">Sponsor <span aria-hidden="true">↗</span>
 </a>
-<span class="edition">
-<select #edition class="pill" aria-label="Edition year" (change)="selectYear(edition.value)">
-  @for (y of years; track y) {
-    <option [value]="y" [selected]="year() === y">{{y}}</option>
-  }
-</select>
-</span>
+<div class="edition" #picker (document:pointerdown)="dismissOutside($event, picker)"
+     (focusout)="dismissOutside($event, picker)">
+  <button #trigger type="button" role="combobox" class="pill" aria-label="Edition year"
+          aria-controls="edition-years" [attr.aria-expanded]="expanded()"
+          [attr.aria-activedescendant]="expanded() ? 'year-' + active() : null"
+          (click)="toggle(trigger, wheel)" (keydown)="onKey($event, trigger, wheel)">{{year()}}</button>
+  <div #wheel id="edition-years" class="year-wheel" role="listbox" aria-label="Edition year"
+       [class.open]="expanded()" (scrollend)="syncVisibleYear(wheel)" (mousedown)="$event.preventDefault()">
+    @for (y of years; track y) {
+      <div role="option" [id]="'year-' + y" [attr.aria-selected]="year() === y"
+           [class.active]="active() === y" (click)="selectYear(y)"><span>{{y}}</span></div>
+    }
+  </div>
+</div>
 </nav>
 </header>
