@@ -284,35 +284,85 @@ test('edition dropdown defaults to UTC year and retains form and route context',
     const current = new Date().getUTCFullYear();
     const selector = page.getByRole('combobox', { name: 'Edition year', exact: true });
     await page.goto('/');
-    await expect(selector).toHaveValue(String(current));
-    await expect(selector.locator('option')).toHaveText(
-        Array.from({ length: current - 2007 }, (_, i) => String(2008 + i))
+    await expect(selector).toHaveText(String(current));
+    const choose = async (year: string) => {
+        await selector.click();
+        await page.getByRole('listbox').getByRole('option', { name: year, exact: true }).click();
+        await expect(selector).toHaveText(year);
+    };
+    await selector.click();
+    await expect(page.getByRole('listbox').getByRole('option')).toHaveText(
+        Array.from({ length: current - 2007 }, (_, i) => String(current - i))
     );
+    await selector.press('Escape');
     await page.locator('input[name=username]').fill('octocat');
-    await selector.selectOption('2008');
+    await choose('2008');
     await expect(page.getByRole('button', { name: 'Unwrap 2008' })).toBeVisible();
     await expect(page.locator('input[name=username]')).toHaveValue('octocat');
     await page.reload();
-    await expect(selector).toHaveValue('2008');
+    await expect(selector).toHaveText('2008');
     await page.goto('/2024');
-    await selector.selectOption('2025');
+    await choose('2025');
     await expect(page).toHaveURL('/2025');
     await page.goBack();
-    await expect(selector).toHaveValue('2024');
+    await expect(selector).toHaveText('2024');
     await page.goto('/profiles/demo?mock=1&year=2025');
-    await selector.selectOption('2024');
+    await choose('2024');
     await expect(page.locator('.profile-hero a.primary')).toHaveAttribute('href', '/story/2024/demo?mock=1');
     await page.goto('/compare?year=2025');
     await page.locator('[name=left]').fill('octocat');
     await page.locator('[name=right]').fill('torvalds');
-    await selector.selectOption('2024');
+    await choose('2024');
     await expect(page).toHaveURL('/compare?year=2024');
     await expect(page.locator('[name=left]')).toHaveValue('octocat');
     await expect(page.locator('[name=right]')).toHaveValue('torvalds');
     await expect(page.locator('.duel')).toHaveCount(0);
     await page.goto('/compare?mock=1&year=2024');
-    await selector.selectOption('2008');
+    await choose('2008');
     await expect(page.locator('.duel')).toBeVisible();
     await expect(page.locator('select[name=year] option:checked')).toHaveText('2008');
     await expect(page.locator('.duel a').first()).toHaveAttribute('href', /story\/2008\//);
+});
+
+test('year wheel opens below the trigger and only commits explicit choices', async ({ page }) => {
+    await page.route('**/api/config', route => route.fulfill({ json: { dataAvailable: false } }));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/2024');
+    const trigger = page.getByRole('combobox', { name: 'Edition year' });
+    const wheel = page.getByRole('listbox');
+    await trigger.click();
+    await expect(wheel).toBeVisible();
+    const button = (await trigger.boundingBox())!, list = (await wheel.boundingBox())!;
+    expect(list.y).toBeGreaterThan(button.y + button.height);
+    expect(list.x).toBeGreaterThanOrEqual(0);
+    expect(list.x + list.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await wheel.hover();
+    await page.mouse.wheel(0, 310);
+    await expect.poll(() => wheel.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    await expect(trigger).not.toHaveAttribute('aria-activedescendant', 'year-2024');
+    await expect(wheel.locator('.active')).toBeInViewport();
+    await expect(page).toHaveURL('/2024');
+    await trigger.press('Escape');
+    await expect(wheel).toBeHidden();
+    await trigger.press('ArrowDown');
+    await trigger.press('End');
+    await expect(trigger).toHaveAttribute('aria-activedescendant', 'year-2008');
+    await trigger.press('ArrowUp');
+    await trigger.press('Enter');
+    await expect(page).toHaveURL('/2009');
+    await expect(wheel).toBeHidden();
+    await trigger.click();
+    await expect(wheel.getByRole('option', { selected: true })).toBeInViewport();
+    await page.locator('h1').click();
+    await expect(wheel).toBeHidden();
+    await trigger.click();
+    await trigger.press('Tab');
+    await expect(wheel).toBeHidden();
+    await trigger.click();
+    // Dispatch in the same task, before a browser can deliver scrollend.
+    await trigger.evaluate(button => {
+        document.getElementById('edition-years')!.scrollTo({ top: 0, behavior: 'instant' });
+        button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    await expect(trigger).toHaveText(String(new Date().getUTCFullYear() - 2));
 });
