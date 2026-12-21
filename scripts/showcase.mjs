@@ -241,7 +241,7 @@ ${pages.join('\n')}
 
 [Refresh 2026 showcase](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/actions/workflows/showcase.yml) runs daily at **00:00 Brasília time** (\`America/Sao_Paulo\`). GitHub [can delay or skip scheduled runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). The calendar stays fixed to 2026. Each run rebuilds the dashboards, comparison, account badges, cards and images together. Project badges and live embeds update independently.
 
-Each refresh opens a branch and a PR assigned to **BrenoFariasdaSilva**. If GitHub asks, review the generated changes and select **Approve workflows to run** on the PR. The [merge workflow](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/actions/workflows/showcase-merge.yml) requires successful validation, a passing Cloudflare Pages check and the original commit from the trusted refresh. It removes the branch after merging.
+Each refresh creates a branch and lists **BrenoFariasdaSilva** as both assignee and requested reviewer on the PR. The workflow merges automatically after checks pass without waiting for a submitted review. If GitHub asks, review the generated changes and select **Approve workflows to run** on the PR. The [merge workflow](https://github.com/BrenoFariasdaSilva/GitHub-Wrapped/actions/workflows/showcase-merge.yml) requires successful validation, a passing Cloudflare Pages check and the original commit from the trusted refresh. It removes the branch after merging.
 
 Generation has read-only access. Publication uses GitHub’s temporary repository token with **Allow GitHub Actions to create and approve pull requests** enabled. No workflow approves its own PR. No personal token or Pages secret is needed.
 

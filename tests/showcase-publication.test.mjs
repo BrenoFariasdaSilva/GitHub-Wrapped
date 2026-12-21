@@ -50,6 +50,8 @@ test('only the assigned, unchanged PR with successful CI and Pages checks can me
     const canMerge = (changes = {}, runs = [ci, pages]) =>
         ready({ ...pr, ...changes }, { total_count: runs.length, check_runs: runs }, expected);
     assert.equal(canMerge(), true);
+    assert.equal(canMerge({ requested_reviewers: pr.assignees }), true);
+    assert.equal(canMerge({ requested_reviewers: [] }), true);
     for (const runs of [[], [ci], [pages], [ci, { ...pages, app: { slug: 'other' } }], [ci, { ...pages, status: 'in_progress' }],
         [{ ...ci, app: { slug: 'other' } }, pages]]) assert.equal(canMerge({}, runs), false);
     assert.equal(canMerge({ mergeable_state: 'blocked' }), false);
@@ -75,5 +77,23 @@ test('merge requires a matching unexpired commit marker from a successful truste
     }
     for (const artifacts of [[], [{ ...artifact, expired: true }], [{ name: 'approved-tree-1-other' }]]) {
         assert.throws(() => verifySource(source, artifacts, expected));
+    }
+});
+
+test('a snapshot requests owner review separately from assignment and verifies both', async () => {
+    const { assignAndRequestReview } = await import('../scripts/showcase-pr.mjs');
+    const owner = 'BrenoFariasdaSilva';
+    const calls = [];
+    const users = [{ login: owner.toLowerCase() }];
+    assignAndRequestReview(42, (...args) => {
+        calls.push(args);
+        return calls.length === 1 ? { assignees: users } : { requested_reviewers: users };
+    });
+    assert.deepEqual(calls, [
+        ['issues/42/assignees', 'POST', { assignees: [owner] }],
+        ['pulls/42/requested_reviewers', 'POST', { reviewers: [owner] }]
+    ]);
+    for (const result of [{ assignees: [] }, { assignees: users, requested_reviewers: [] }]) {
+        assert.throws(() => assignAndRequestReview(42, () => result), /publication blocked/);
     }
 });

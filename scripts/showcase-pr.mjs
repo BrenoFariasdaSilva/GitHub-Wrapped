@@ -39,6 +39,14 @@ export function verifySource(source, artifacts, { head, base, branch }) {
     requireSafe(artifacts.some(item => !item.expired && item.name === 'approved-tree-' + attempt + '-' + head));
 }
 
+export function assignAndRequestReview(number, request = api) {
+    const issue = request('issues/' + number + '/assignees', 'POST', { assignees: [owner] });
+    requireSafe(issue.assignees.some(user => same(user.login, owner)));
+    const pr = request('pulls/' + number + '/requested_reviewers', 'POST', { reviewers: [owner] });
+    requireSafe(pr.requested_reviewers.some(user => same(user.login, owner)));
+    // A submitted review clears the pending request. Only verify it at creation.
+}
+
 async function run() {
     const { BRANCH: branch, HEAD_SHA: head, GITHUB_SHA: base } = process.env;
     requireSafe(/^docs\/showcase-2026-\d+-\d+$/.test(branch) && /^[a-f0-9]{40}$/.test(head) && /^[a-f0-9]{40}$/.test(base));
@@ -57,9 +65,8 @@ async function run() {
         const pr = api('pulls', 'POST', { title, head: branch, base: 'main',
             body: 'Rebuilt the complete 2026 showcase from both public profiles. Snapshot validation and tests passed.' });
         requireSafe(Number.isSafeInteger(pr.number) && pr.head.sha === head && pr.base.sha === base);
-        const issue = api('issues/' + pr.number + '/assignees', 'POST', { assignees: [owner] });
-        requireSafe(issue.assignees.some(user => same(user.login, owner)));
-        console.log('Assigned showcase PR #' + pr.number);
+        assignAndRequestReview(pr.number);
+        console.log('Assigned and requested owner review on showcase PR #' + pr.number);
         return;
     }
 

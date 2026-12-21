@@ -102,7 +102,7 @@ jobs:
           node scripts/showcase-pr.mjs preflight
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
           git -c 'credential.helper=!gh auth git-credential' push origin "HEAD:refs/heads/$BRANCH"
-      - name: Open and assign the pull request
+      - name: Open the pull request, assign the owner and request review
         if: steps.snapshot.outputs.head != ''
         env:
           GH_TOKEN: ${{ github.token }}
