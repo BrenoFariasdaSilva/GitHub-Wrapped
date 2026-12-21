@@ -46,7 +46,7 @@ An interactive GitHub Year in Review built with Angular, featuring personalized 
 
 ## Try GitHub Wrapped
 
-Open [GitHub Wrapped on Pages](https://github-wrapped-e83.pages.dev/), select an edition (or open [/2026](https://github-wrapped-e83.pages.dev/2026)), enter a public GitHub username and choose **Unwrap**. Skip to cards to download a PNG, copy Markdown or open the full dashboard. Visitors never need to sign in. **Watch a demo** uses labeled synthetic data.
+Open [GitHub Wrapped on Pages](https://github-wrapped-e83.pages.dev/), select an edition (or open [/2026](https://github-wrapped-e83.pages.dev/2026)), enter a public GitHub username and choose **Unwrap**. Skip to cards to download a PNG, copy Markdown or open the full dashboard. Open an earlier edition such as [/2024](https://github-wrapped-e83.pages.dev/2024) to keep that calendar year through stories, profiles, comparisons and the return home. Repository metrics remain a current snapshot. Visitors never need to sign in. **Watch a demo** uses labeled synthetic data.
 
 [Explore Breno’s 2026 showcase](examples/2026/BrenoFariasdaSilva/README.md) for the dated calendar, streaks, activity, repositories, languages, story, cards, badges and shareable SVGs. Refresh with `node scripts/showcase.mjs` and verify the data as described in the index.
 

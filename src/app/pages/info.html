@@ -1,4 +1,4 @@
-<gw-header/>
+<gw-header [year]="year()"/>
 <main id="main-content" class="shell info-page">@if(kind==='sponsor') {
 <p class="eyebrow">Support independent software</p>
 <h1>Sponsor the<br>
@@ -47,6 +47,6 @@
 <div class="info-panel">
 <h2>Do I need to sign in?</h2>
 <p>No. Pages uses public GitHub pages. For local GraphQL lookups the operator supplies a server-side GitHub token. The token is never sent to the browser. If no token is configured, the synthetic demo remains available.</p>
-</div>}<a class="primary" routerLink="/">Get your Wrapped →</a>
+</div>}<a class="primary" [routerLink]="['/',year()]">Get your Wrapped →</a>
 </main>
-<gw-footer/>
+<gw-footer [year]="year()"/>

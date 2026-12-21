@@ -1,11 +1,11 @@
 <footer class="footer shell">
-<a class="brand" routerLink="/">
+<a class="brand" [routerLink]="['/',year()]">
 <span class="brand-mark">⌘</span> GitHub Wrapped</a>
 <p>Independent project · Not affiliated with GitHub.<br>Built from public contribution data.</p>
 <nav>
-<a routerLink="/guide">Methodology</a>
-<a routerLink="/sponsor">Sponsor</a>
-<a [routerLink]="['/',year()-1]">{{year()-1}} edition</a>
+<a routerLink="/guide" [queryParams]="{year:year()}">Methodology</a>
+<a routerLink="/sponsor" [queryParams]="{year:year()}">Sponsor</a>
+@if(year() > 2008) { <a [routerLink]="['/',year()-1]">{{year()-1}} edition</a> }
 </nav>
 <small>© {{year()}} Git Wrapped · Angular edition</small>
 </footer>

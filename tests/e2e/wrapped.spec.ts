@@ -108,7 +108,7 @@ test('story keyboard, swipe and reduced-motion controls', async ({ page }) => {
     await page.keyboard.press('ArrowLeft');
     await expect(page.locator('.story-stage')).toHaveAttribute('data-chapter', 'Contributions');
     await page.keyboard.press('Escape');
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/2025');
 });
 
 test('late sponsor configuration keeps the card finale selected', async ({ page }) => {
@@ -262,4 +262,19 @@ test('reuse successful profiles across stories, profiles and comparisons, retry 
     await page.locator('.compare-form button').click();
     await expect(page.locator('.duel')).toBeVisible();
     expect(calls).toEqual(['alice', 'alice', 'bob']);
+});
+
+test('historical editions survive story, guide and home navigation', async ({ page }) => {
+    await page.route('**/api/config', route => route.fulfill({ json: { dataAvailable: false } }));
+    await page.goto('/?year=2008&u=demo&mock=1');
+    await expect(page.locator('.story-header b')).toHaveText('2008');
+    await page.getByLabel('Close story').click();
+    await expect(page).toHaveURL('/2008');
+    await expect(page.locator('a[href="/2007"]')).toHaveCount(0);
+    await page.locator('footer a[href^="/guide"]').click();
+    await expect(page.locator('header b')).toHaveText('2008');
+    await page.getByLabel('Git Wrapped home').click();
+    await expect(page).toHaveURL('/2008');
+    await page.goto('/2024?year=2025');
+    await expect(page.getByRole('link', { name: 'Watch a demo' })).toHaveAttribute('href', '/story/2024/demo?mock=1');
 });

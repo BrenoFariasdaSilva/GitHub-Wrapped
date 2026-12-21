@@ -91,7 +91,7 @@ export class StoryPage implements OnInit, OnDestroy {
         this.toggle();
     }
     else if (e.key === 'Escape')
-        void this.router.navigate(['/']); }
+        void this.router.navigate(['/', this.year()]); }
     touchStart(e: TouchEvent) { this.swipe = e.changedTouches[0]?.clientX ?? 0; }
     touchEnd(e: TouchEvent) { const delta = (e.changedTouches[0]?.clientX ?? 0) - this.swipe; if (Math.abs(delta) > 55)
         this.go(this.step() + (delta < 0 ? 1 : -1)); }
