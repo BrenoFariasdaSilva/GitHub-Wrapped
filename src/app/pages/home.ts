@@ -16,6 +16,8 @@ export class HomePage implements OnInit, OnDestroy {
     private router = inject(Router);
     private sub?: Subscription;
     private timer?: ReturnType<typeof setInterval>;
+    private previewTimer?: ReturnType<typeof setTimeout>;
+    showPreviews = signal(false);
     private request = 0;
     year = signal(currentYear());
     config = signal<Config | null>(null);
@@ -44,6 +46,7 @@ export class HomePage implements OnInit, OnDestroy {
             if (year !== this.year()) {
                 this.year.set(year);
                 this.previews.set(new Map());
+                this.schedulePreviews();
             }
             const username = query.get('u');
             if (username && validLogin(username)) goStory(this.router, this.year(), username, { mock: query.get('mock') === '1' ? 1 : 0 });
@@ -51,13 +54,21 @@ export class HomePage implements OnInit, OnDestroy {
         void this.api.config().then(value => {
             if (this.sub?.closed) return;
             this.config.set(value);
+            this.schedulePreviews();
             if (value.activityAvailable) {
                 void this.refresh();
                 this.timer = setInterval(() => void this.refresh(), 15000);
             }
         }).catch(() => {});
     }
-    ngOnDestroy() { this.sub?.unsubscribe(); clearInterval(this.timer); this.request++; }
+    private schedulePreviews() {
+        clearTimeout(this.previewTimer);
+        if (!this.config()?.dataAvailable) return;
+        const delay = this.api.previewDelay(this.year());
+        this.showPreviews.set(!delay);
+        if (delay) this.previewTimer = setTimeout(() => this.schedulePreviews(), delay);
+    }
+    ngOnDestroy() { clearTimeout(this.previewTimer); this.sub?.unsubscribe(); clearInterval(this.timer); this.request++; }
     async refresh() {
         const id = ++this.request;
         try {

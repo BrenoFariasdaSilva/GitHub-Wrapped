@@ -103,7 +103,7 @@
 </div>
 <div class="feature-grid">@for(f of featured;track year() + f.login) {
 <a class="feature" [routerLink]="['/story',year(),f.login]" [queryParams]="{source:'Featured',new:1}">
-@if(config()?.dataAvailable && previews().get(f.login) !== false) {
+@if(showPreviews() && previews().get(f.login) !== false) {
 @if($index < previews().size + 2) {
 <img class="feature-real" [src]="previewUrl(f)" [alt]="f.login+' GitHub Wrapped card'" loading="lazy" (load)="previewDone(f.login, true)" (error)="previewDone(f.login, false)">}
 @else {<div class="feature-real" aria-hidden="true"></div>}

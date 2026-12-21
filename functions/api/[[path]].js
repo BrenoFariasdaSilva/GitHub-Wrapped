@@ -16,16 +16,18 @@ export function createHandler(load = publicStats, clock = () => new Date(), { qu
     const jobs = new Map();
     let windowMinute = -1;
     // Fixed windows per isolate. Cloudflare replaces CF-Connecting-IP at ingress.
-    function limit(ip, now) {
+    function limit(ip, now, card) {
         const minute = Math.floor(now / 60000);
         if (minute !== windowMinute) {
             limits.clear();
             windowMinute = minute;
         }
         if (!limits.has(ip) && limits.size >= 4096) throw new HttpError(429, 'Busy. Try again later.');
-        const count = (limits.get(ip) ?? 0) + 1;
-        limits.set(ip, count);
-        if (count > 12) throw new HttpError(429, 'Try again in a minute.');
+        const usage = limits.get(ip) ?? { cards: 0, profiles: 0, lookups: 0 };
+        limits.set(ip, usage);
+        // Both SVG routes share one allowance. Cold work remains capped across routes.
+        if (++usage[card ? 'cards' : 'profiles'] > 12) throw new HttpError(429, 'Try again in a minute.');
+        return usage;
     }
     // Map order reserves the first four slots. Keep timers and upstream I/O
     // in their owning request: a Worker request can disappear on disconnect.
@@ -40,7 +42,7 @@ export function createHandler(load = publicStats, clock = () => new Date(), { qu
             }
         }
     }
-    async function stats(login, year, now) {
+    async function stats(login, year, now, usage) {
         const key = login.toLowerCase() + ':' + year;
         const entry = cache.get(key);
         if (entry?.expires > now.getTime()) return entry.value;
@@ -59,6 +61,7 @@ export function createHandler(load = publicStats, clock = () => new Date(), { qu
             return existing.value;
         }
         if (jobs.size >= 8) throw busy();
+        if (++usage.lookups > 12) throw new HttpError(429, 'Try again in a minute.');
         const job = { followers: 0, deadline: Date.now() + queueMs };
         jobs.set(key, job);
         let timer;
@@ -115,8 +118,8 @@ export function createHandler(load = publicStats, clock = () => new Date(), { qu
             const input = q.get('theme') ?? 'festival';
             const theme = /^\d$/.test(input) ? THEMES[Number(input)]?.id : input;
             if (!STYLES.includes(style) || !THEMES.some(t => t.id === theme) || !SIZES.some(s => s.id === size)) bad();
-            limit(request.headers.get('CF-Connecting-IP') || 'unknown', now.getTime());
-            const value = await stats(login, year, now);
+            const usage = limit(request.headers.get('CF-Connecting-IP') || 'unknown', now.getTime(), card);
+            const value = await stats(login, year, now, usage);
             if (!card) return json(value);
             return new Response(cardSvg(value, style, theme, size), { headers: {
                 ...headers, 'Content-Type': 'image/svg+xml; charset=utf-8',
