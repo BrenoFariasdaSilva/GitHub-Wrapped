@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createProvider, HttpError } from './github.mjs';
 import { createActivity } from './activity.mjs';
 import { validLogin, validYear, demoStats } from '../shared/stats.mjs';
+import { avatarData } from '../shared/avatar.mjs';
 import { cardSvg, STYLES, THEMES, SIZES } from '../shared/card.mjs';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
@@ -85,7 +86,8 @@ export function createApp({ provider = createProvider(), activity = createActivi
                 const theme = /^\d$/.test(themeInput) ? THEMES[Number(themeInput)]?.id : themeInput;
                 const size = url.searchParams.get('size') ?? 'embed';
                 if (!STYLES.includes(style) || !THEMES.some(item => item.id === theme) || !SIZES.some(item => item.id === size)) throw new HttpError(400, 'Invalid card options.');
-                const svg = cardSvg(await provider(login, year), style, theme, size);
+                const stats = await provider(login, year);
+                const svg = cardSvg(stats, style, theme, size, await avatarData(stats.profile));
                 res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=900', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" });
                 return res.end(svg);
             }

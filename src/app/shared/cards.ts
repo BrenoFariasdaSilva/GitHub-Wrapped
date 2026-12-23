@@ -1,13 +1,24 @@
 import { Component, computed, input, signal, effect } from '@angular/core';
 import { cardSvg, SIZES, STYLES, THEMES } from '../../../shared/card.mjs';
 import type { Stats } from '../../../shared/stats.mjs';
+import { avatarData } from '../../../shared/avatar.mjs';
 import { profileUrl } from '../core/navigation';
 
 @Component({ selector: 'gw-cards', standalone: true, templateUrl: './cards.html' })
 export class CardsComponent {
     stats = input.required<Stats>();
+    private avatar = signal('');
+    private avatarReady: Promise<string> = Promise.resolve('');
     starPrompt = signal(false);
     constructor() {
+        effect(onCleanup => {
+            const profile = this.stats().profile;
+            let active = true;
+            this.avatar.set('');
+            this.avatarReady = avatarData(profile, (url, options) => fetch(url, {...options, redirect: 'follow'}));
+            void this.avatarReady.then(value => { if (active) this.avatar.set(value); });
+            onCleanup(() => { active = false; });
+        });
         effect(onCleanup => {
             const stats = this.stats();
             this.starPrompt.set(false);
@@ -30,8 +41,8 @@ export class CardsComponent {
     sizes = SIZES.filter(option => option.id !== 'embed');
     dimensions = computed(() => SIZES.find(option => option.id === this.size()) ?? SIZES[0]);
     themeName = computed(() => THEMES.find(option => option.id === this.theme())?.name ?? '');
-    cards = computed(() => STYLES.map(style => ({ style, url: this.dataUrl(cardSvg(this.stats(), style, this.theme(), this.size())) })));
-    embedPreview = computed(() => this.dataUrl(cardSvg(this.stats(), 'bento', this.theme(), 'embed')));
+    cards = computed(() => STYLES.map(style => ({ style, url: this.dataUrl(cardSvg(this.stats(), style, this.theme(), this.size(), this.avatar())) })));
+    embedPreview = computed(() => this.dataUrl(cardSvg(this.stats(), 'bento', this.theme(), 'embed', this.avatar())));
     private dataUrl(svg: string) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
     shareUrl() { return location.origin + profileUrl(this.stats().profile.login, this.stats().year); }
     embedUrl() {
@@ -67,7 +78,9 @@ export class CardsComponent {
         let svgUrl = '', pngUrl = '';
         try {
             const size = override ?? this.size(), dimensions = SIZES.find(option => option.id === size) ?? SIZES[0];
-            const svg = cardSvg(this.stats(), style, this.theme(), size);
+            const stats = this.stats(), theme = this.theme();
+            const avatar = await this.avatarReady;
+            const svg = cardSvg(stats, style, theme, size, avatar);
             svgUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
             const image = new Image();
             image.src = svgUrl;

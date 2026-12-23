@@ -1,4 +1,5 @@
 import { demoStats, validLogin, validYear } from '../../shared/stats.mjs';
+import { avatarData } from '../../shared/avatar.mjs';
 import { cardSvg, STYLES, THEMES, SIZES } from '../../shared/card.mjs';
 import { HttpError } from '../../server/github.mjs';
 import { publicStats } from '../../server/public.mjs';
@@ -121,7 +122,7 @@ export function createHandler(load = publicStats, clock = () => new Date(), { qu
             const usage = limit(request.headers.get('CF-Connecting-IP') || 'unknown', now.getTime(), card);
             const value = await stats(login, year, now, usage);
             if (!card) return json(value);
-            return new Response(cardSvg(value, style, theme, size), { headers: {
+            return new Response(cardSvg(value, style, theme, size, await avatarData(value.profile)), { headers: {
                 ...headers, 'Content-Type': 'image/svg+xml; charset=utf-8',
                 'Cache-Control': 'private, max-age=300',
                 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox"
