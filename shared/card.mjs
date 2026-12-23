@@ -12,7 +12,7 @@ export const escapeXml = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':
 const pick = (list, key, def) => list.find(x => x.id === key) ?? list[def];
 const initials = (s) => (s.profile.name || s.profile.login).split(/[\s-]+/).map(w => Array.from(w)[0]).slice(0, 2).join('').toUpperCase() || 'G';
 const trim = (s, n) => String(s).length > n ? String(s).slice(0, n - 1) + '…' : String(s);
-export function cardSvg(s, style = 'bento', theme = 'festival', size = 'story') {
+export function cardSvg(s, style = 'bento', theme = 'festival', size = 'story', avatar = '') {
     const t = pick(THEMES, theme, 0), dims = pick(SIZES, size, 0), W = dims.width, H = dims.height;
     const w = 600, h = H / W * w, p = 32, inner = w - 2 * p;
     const label = style === 'headline' ? 'HEADLINE' : style === 'poster' ? 'POSTER' : style === 'og' ? 'CLASSIC' : 'BENTO';
@@ -34,6 +34,9 @@ export function cardSvg(s, style = 'bento', theme = 'festival', size = 'story') 
     rect(0, 0, w, h, t.bg, 0, .65);
     rect(p, p, 40, 40, t.accent, 20);
     text(p + 20, p + 26, initials(s), 15, t.bg, 800, 'middle');
+    if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar)) {
+        out.push(`<defs><clipPath id="avatar-clip"><circle cx="${p+20}" cy="${p+20}" r="20"/></clipPath></defs><image x="${p}" y="${p}" width="40" height="40" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatar-clip)" href="${avatar}"/>`);
+    }
     text(p + 52, p + 16, `@${trim(s.profile.login, 30)}`, 18, t.fg, 800);
     text(p + 52, p + 35, `${s.year} · YEAR IN CODE`, 10, t.muted, 600);
     text(w - p, p + 15, label, 10, t.muted, 700, 'end');

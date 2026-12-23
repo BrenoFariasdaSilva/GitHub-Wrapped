@@ -20,3 +20,11 @@ test('zero-data card contains finite geometry', () => { const blank = { ...s, to
     assert.doesNotMatch(cardSvg(blank, style, 'graphite', 'square'), /NaN|Infinity|undefined/); });
 test('large contribution totals fit the Bento and Headline hero areas', () => { const huge = { ...s, total: Number.MAX_SAFE_INTEGER }; for (const style of ['bento', 'headline']) for (const size of ['story', 'square', 'wide']) { const svg = cardSvg(huge, style, 'festival', size); const label = Number.MAX_SAFE_INTEGER.toLocaleString('en-US'); const match = svg.match(new RegExp(`<text[^>]+font-size="([0-9.]+)"[^>]*>${label}</text>`)); assert.ok(match, `${style}/${size} total found`); assert.ok(Number(match[1]) < 50, `${style}/${size} total scales to fit`); } });
 test('Unicode initials preserve complete emoji characters', () => { const named = { ...s, profile: { ...s.profile, name: '🚀 Ada' } }; const svg = cardSvg(named); assert.match(svg, /🚀A/); assert.doesNotMatch(svg, /[\uD800-\uDBFF](?![\uDC00-\uDFFF])/); });
+
+test('embedded raster avatars are supported in every card layout', () => {
+    const avatar = 'data:image/png;base64,aGVsbG8=';
+    for (const style of STYLES) for (const size of SIZES) {
+        assert.ok(cardSvg(s, style, 'graphite', size, avatar).includes(`href="${avatar}"`));
+        assert.doesNotMatch(cardSvg(s, style, 'graphite', size, 'https://example.com/a.png'), /<image /);
+    }
+});
