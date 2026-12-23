@@ -1,6 +1,6 @@
 # BrenoFariasDaSilva · 2026
 
-Public GitHub data as of **2026-12-22 UTC** at 03:11:53. Calendar through 2026-12-22. Interactive pages and project badges change over time.
+Public GitHub data as of **2026-12-23 UTC** at 03:11:37. Calendar through 2026-12-23. Interactive pages and project badges change over time.
 
 [Dashboard](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · [Watch the story](https://github-wrapped-e83.pages.dev/story/2026/BrenoFariasDaSilva) · [Compare with ManoelCampos](https://github-wrapped-e83.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026)
 
@@ -51,4 +51,4 @@ npm test
 
 The generator reads both public contribution calendars and paginated repository lists anonymously. It renders the local production build in Chromium with those same results and public avatars. No demo fallback is used. Live links can change independently.
 
-Compare the totals in [both daily series](comparison.csv) with [Breno’s calendar](https://github.com/users/BrenoFariasDaSilva/contributions?from=2026-01-01&to=2026-12-22) and [Manoel’s calendar](https://github.com/users/ManoelCampos/contributions?from=2026-01-01&to=2026-12-22). Review repository totals, images and the generated diff before publishing.
+Compare the totals in [both daily series](comparison.csv) with [Breno’s calendar](https://github.com/users/BrenoFariasDaSilva/contributions?from=2026-01-01&to=2026-12-23) and [Manoel’s calendar](https://github.com/users/ManoelCampos/contributions?from=2026-01-01&to=2026-12-23). Review repository totals, images and the generated diff before publishing.
