@@ -1,4 +1,4 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, input, signal, effect } from '@angular/core';
 import { cardSvg, SIZES, STYLES, THEMES } from '../../../shared/card.mjs';
 import type { Stats } from '../../../shared/stats.mjs';
 import { profileUrl } from '../core/navigation';
@@ -6,6 +6,20 @@ import { profileUrl } from '../core/navigation';
 @Component({ selector: 'gw-cards', standalone: true, templateUrl: './cards.html' })
 export class CardsComponent {
     stats = input.required<Stats>();
+    starPrompt = signal(false);
+    constructor() {
+        effect(onCleanup => {
+            const stats = this.stats();
+            this.starPrompt.set(false);
+            if (stats.demo) return;
+            try { if (sessionStorage.getItem('gw-star-prompt')) return; } catch {}
+            const timer = setTimeout(() => {
+                this.starPrompt.set(true);
+                try { sessionStorage.setItem('gw-star-prompt', '1'); } catch {}
+            }, 5000);
+            onCleanup(() => clearTimeout(timer));
+        });
+    }
     theme = signal('festival');
     size = signal('story');
     busy = signal('');

@@ -325,3 +325,15 @@ dd small{display:block;font-weight:400;color:var(--muted);margin-top:5px}
 .compare-inputs .vs{justify-self:center}
 .duel-header h2{font-size:1rem}
 }
+
+.header nav .project-star{display:inline-flex;color:var(--accent);align-items:center;min-height:44px}
+.project-star-prompt{position:fixed;bottom:16px;right:16px;z-index:100;max-width:min(360px,calc(100vw - 32px));padding:18px;background:var(--ink);color:var(--fg);border:1px solid var(--accent);border-radius:16px;box-shadow:0 8px 32px #0008}
+.project-star-prompt a,.project-star-prompt button{margin:4px}
+@media(max-width:850px){
+    .header nav .project-star-label{display:none}
+    .header nav .project-star{white-space:nowrap;padding:8px 10px}
+}
+@media(max-width:520px){
+    .header nav{gap:6px}
+    .header nav .project-star{padding:6px 8px}
+}

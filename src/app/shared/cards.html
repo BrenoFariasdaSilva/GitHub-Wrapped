@@ -50,3 +50,11 @@
 @else{<p class="muted">Demo cards contain synthetic activity. Public embeds are available for real profiles.</p>}
   <p class="status-text" role="status" aria-live="polite">{{status()}}</p>
 </section>
+
+@if(starPrompt()) {
+<aside class="project-star-prompt" aria-label="Support GitHub Wrapped">
+  <p>Enjoyed your Wrapped? Support the project with a star on GitHub.</p>
+  <a class="primary" href="https://github.com/BrenoFariasdaSilva/GitHub-Wrapped" target="_blank" rel="noopener noreferrer" (click)="starPrompt.set(false)">Star on GitHub</a>
+  <button class="secondary" type="button" (click)="starPrompt.set(false)">Not now</button>
+</aside>
+}
