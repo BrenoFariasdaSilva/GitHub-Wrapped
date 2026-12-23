@@ -8,6 +8,7 @@
 <a routerLink="/guide" [queryParams]="{year:year()}">How it works</a>
 <a routerLink="/sponsor" [queryParams]="{year:year()}">Sponsor <span aria-hidden="true">↗</span>
 </a>
+<a class="pill project-star" href="https://github.com/BrenoFariasdaSilva/GitHub-Wrapped" target="_blank" rel="noopener noreferrer" aria-label="Star project on GitHub"><span aria-hidden="true">★ Star<span class="project-star-label"> project</span></span></a>
 <div class="edition" #picker (document:pointerdown)="dismissOutside($event, picker)"
      (focusout)="dismissOutside($event, picker)">
   <button #trigger type="button" role="combobox" class="pill" aria-label="Edition year"
