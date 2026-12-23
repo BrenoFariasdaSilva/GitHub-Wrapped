@@ -31,7 +31,7 @@ function checkFile(name, bytes, manifest) {
     const text = new TextDecoder('utf8', { fatal: true }).decode(bytes);
     requireValid(!sensitive.test(text) && !/\0|\bon\w+\s*=|javascript:|data:|<!|<\?/i.test(text));
     if (name.endsWith('.csv')) {
-        const [header, ...rows] = text.trimEnd().split('\n');
+        const [header, ...rows] = text.trimEnd().split(/\r?\n/);
         const compare = name === 'comparison.csv';
         requireValid(header === (compare ? 'date,BrenoFariasDaSilva,ManoelCampos' : 'date,contributions'));
         requireValid(rows.length > 0 && rows.length <= 365);

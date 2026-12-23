@@ -9,7 +9,7 @@ test('publication accepts a complete public snapshot and rejects unsafe replacem
     const dir = mkdtempSync(join(tmpdir(), 'showcase-'));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     cpSync('examples/2026/BrenoFariasdaSilva', dir, { recursive: true });
-    const manifest = readdirSync(dir, { recursive: true }).filter(f => f !== 'screenshots');
+    const manifest = readdirSync(dir, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f !== 'screenshots');
     const check = () => checkShowcase(dir, manifest);
     check();
     for (const [name, replacement] of [
