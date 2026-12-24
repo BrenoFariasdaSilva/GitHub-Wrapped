@@ -1,7 +1,6 @@
 import { Component, computed, input, signal, effect } from '@angular/core';
 import { cardSvg, SIZES, STYLES, THEMES } from '../../../shared/card.mjs';
 import type { Stats } from '../../../shared/stats.mjs';
-import { avatarData } from '../../../shared/avatar.mjs';
 import { profileUrl } from '../core/navigation';
 
 @Component({ selector: 'gw-cards', standalone: true, templateUrl: './cards.html' })
@@ -12,10 +11,10 @@ export class CardsComponent {
     starPrompt = signal(false);
     constructor() {
         effect(onCleanup => {
-            const profile = this.stats().profile;
+            const { profile, demo } = this.stats();
             let active = true;
             this.avatar.set('');
-            this.avatarReady = avatarData(profile, (url, options) => fetch(url, {...options, redirect: 'follow'}));
+            this.avatarReady = demo ? Promise.resolve('') : this.loadAvatar(profile.login);
             void this.avatarReady.then(value => { if (active) this.avatar.set(value); });
             onCleanup(() => { active = false; });
         });
@@ -43,6 +42,14 @@ export class CardsComponent {
     themeName = computed(() => THEMES.find(option => option.id === this.theme())?.name ?? '');
     cards = computed(() => STYLES.map(style => ({ style, url: this.dataUrl(cardSvg(this.stats(), style, this.theme(), this.size(), this.avatar())) })));
     embedPreview = computed(() => this.dataUrl(cardSvg(this.stats(), 'bento', this.theme(), 'embed', this.avatar())));
+    private async loadAvatar(login: string): Promise<string> {
+        try {
+            const response = await fetch('/api/avatar?username=' + encodeURIComponent(login), { signal: AbortSignal.timeout(7000) });
+            if (!response.ok) return '';
+            const { avatar } = await response.json();
+            return typeof avatar === 'string' && avatar.length <= 700000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar) ? avatar : '';
+        } catch { return ''; }
+    }
     private dataUrl(svg: string) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
     shareUrl() { return location.origin + profileUrl(this.stats().profile.login, this.stats().year); }
     embedUrl() {

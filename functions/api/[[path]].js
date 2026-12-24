@@ -12,7 +12,7 @@ const headers = {
 const json = (data, status = 200) => Response.json(data, { status, headers });
 const bad = () => { throw new HttpError(400, 'Invalid request parameters.'); };
 
-export function createHandler(load = publicStats, clock = () => new Date(), { queueMs = 4000, loadMs = 16000 } = {}) {
+export function createHandler(load = publicStats, clock = () => new Date(), { queueMs = 4000, loadMs = 16000, fetchAvatar = avatarData } = {}) {
     const limits = new Map(), cache = new Map();
     const jobs = new Map();
     let windowMinute = -1;
@@ -98,14 +98,21 @@ export function createHandler(load = publicStats, clock = () => new Date(), { qu
             const { pathname, searchParams: q } = new URL(request.url);
             const card = ['/api/card', '/api/github/wrapped-card'].includes(pathname);
             const demo = pathname === '/api/demo';
+            const avatar = pathname === '/api/avatar';
             const simple = ['/api/config', '/api/health'].includes(pathname);
-            if (!card && !demo && !simple && pathname !== '/api/stats') return json({ error: 'Unknown API route.' }, 404);
-            const allowed = simple ? [] : demo ? ['year', 'variant'] : ['username', 'year'];
+            if (!card && !avatar && !demo && !simple && pathname !== '/api/stats') return json({ error: 'Unknown API route.' }, 404);
+            const allowed = simple ? [] : avatar ? ['username'] : demo ? ['year', 'variant'] : ['username', 'year'];
             if (card) allowed.push('style', 'theme', 'size');
             for (const key of q.keys()) if (!allowed.includes(key) || q.getAll(key).length !== 1) bad();
             const now = clock(), current = now.getUTCFullYear();
             if (simple) return json(pathname === '/api/health' ? { ok: true } :
                 { year: current, sponsor: null, dataAvailable: true, activityAvailable: false });
+            if (avatar) {
+                const login = q.get('username');
+                if (!validLogin(login)) bad();
+                limit(request.headers.get('CF-Connecting-IP') || 'unknown', now.getTime(), false);
+                return json({ avatar: await fetchAvatar({ avatarUrl: `https://github.com/${login}.png?size=120` }) });
+            }
             const raw = q.get('year') ?? String(current), year = Number(raw);
             if (!/^\d{4}$/.test(raw) || !validYear(year, now)) bad();
             if (demo) {
@@ -122,10 +129,10 @@ export function createHandler(load = publicStats, clock = () => new Date(), { qu
             const usage = limit(request.headers.get('CF-Connecting-IP') || 'unknown', now.getTime(), card);
             const value = await stats(login, year, now, usage);
             if (!card) return json(value);
-            return new Response(cardSvg(value, style, theme, size, await avatarData(value.profile)), { headers: {
+            return new Response(cardSvg(value, style, theme, size, await fetchAvatar(value.profile)), { headers: {
                 ...headers, 'Content-Type': 'image/svg+xml; charset=utf-8',
                 'Cache-Control': 'private, max-age=300',
-                'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+                'Content-Security-Policy': "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox"
             } });
         } catch (error) {
             return error instanceof HttpError ? json({ error: error.message }, error.status) :

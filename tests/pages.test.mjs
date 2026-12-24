@@ -196,3 +196,15 @@ test('historical public calendars cover the full year and feed the matching card
         assert.match(await card.text(), new RegExp(String(year)));
     }
 });
+
+test('same-origin avatar route validates login and embeds raster data in SVG', async () => {
+    const avatar = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aP1sAAAAASUVORK5CYII=';
+    let calls = 0;
+    const h = createHandler(async () => demoStats(2026, 0, now), clock, { fetchAvatar: async profile => { calls++; if (calls === 1) assert.equal(profile.avatarUrl, "https://github.com/alice.png?size=120"); return avatar; } });
+    for (const path of ['avatar?username=../x', 'avatar?username=alice&username=bob', 'avatar?username=alice&url=https://example.org']) assert.equal((await run(h, path)).status, 400);
+    assert.equal(calls, 0);
+    assert.deepEqual(await (await run(h, 'avatar?username=alice')).json(), { avatar });
+    const card = await run(h, 'card?username=alice');
+    assert.match(card.headers.get('content-security-policy'), /img-src data:/);
+    assert.ok((await card.text()).includes(avatar));
+});
