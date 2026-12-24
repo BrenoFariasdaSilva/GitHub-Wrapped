@@ -265,3 +265,14 @@ test('HTTP config accepts only credential-free HTTPS sponsor URLs', () => withSe
         if (oldUrl === undefined) delete process.env.SPONSOR_URL; else process.env.SPONSOR_URL = oldUrl;
     }
 }));
+
+test('HTTP avatar endpoint validates login and returns bounded avatar data', () => withServer(async base => {
+    const invalid = await fetch(base + '/api/avatar?username=alice&url=https://example.org');
+    assert.equal(invalid.status, 400);
+    const response = await fetch(base + '/api/avatar?username=alice');
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { avatar: 'data:image/png;base64,YQ==' });
+}, { fetchAvatar: async profile => {
+    assert.equal(profile.avatarUrl, 'https://github.com/alice.png?size=120');
+    return 'data:image/png;base64,YQ==';
+} }));

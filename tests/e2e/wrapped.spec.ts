@@ -403,3 +403,33 @@ test('shared footer carries just the edition to privacy and back', async ({ page
     await expect(page).toHaveURL('/2024');
     await expect(page).not.toHaveTitle(/Privacy Policy/);
 });
+
+test('real profile cards and embed use the same-origin raster avatar', async ({ page }) => {
+    const avatar = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP8z4AdMOEQH6QSAM1BAQ/oQeJvAAAAAElFTkSuQmCC';
+    const stats = demoStats(2025);
+    stats.demo = false;
+    stats.profile.login = 'alice';
+    stats.profile.avatarUrl = 'https://github.com/alice.png?size=120';
+    await page.route('**/api/stats?*', route => route.fulfill({ json: stats }));
+    await page.route('**/api/avatar?username=alice', route => route.fulfill({ json: { avatar } }));
+    await page.goto('/profiles/alice?year=2025');
+    await expect(page.locator('.card-preview img')).toHaveCount(4);
+    for (const img of await page.locator('.card-preview img').all()) {
+        await expect.poll(async () => decodeURIComponent((await img.getAttribute('src')) ?? '')).toContain(avatar);
+    }
+    await expect.poll(async () => decodeURIComponent((await page.locator('.embed-preview').getAttribute('src')) ?? '')).toContain(avatar);
+    const pending = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'PNG ↓', exact: true }).first().click();
+    const path = await (await pending).path();
+    const png = (await readFile(path!)).toString('base64');
+    const pixel = await page.evaluate(async encoded => {
+        const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + encoded)).blob());
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width; canvas.height = image.height;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(image, 0, 0);
+        const at = Math.round(52 * image.width / 600);
+        return Array.from(ctx.getImageData(at, at, 1, 1).data);
+    }, png);
+    expect(pixel).toEqual([255, 0, 0, 255]);
+});

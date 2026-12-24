@@ -6,8 +6,10 @@ export async function avatarData(profile, fetcher = fetch) {
         const signal = AbortSignal.timeout(4000);
         let response = await fetcher(url.href, { redirect: 'manual', signal, credentials: 'omit' });
         if (response.status >= 300 && response.status < 400) {
-            const next = new URL(response.headers.get('location'), url);
-            if (next.origin !== 'https://avatars.githubusercontent.com') return '';
+            const location = response.headers.get('location');
+            if (!location) return '';
+            const next = new URL(location, url);
+            if (next.origin !== 'https://avatars.githubusercontent.com' || next.username || next.password) return '';
             response = await fetcher(next.href, { redirect: 'error', signal, credentials: 'omit' });
         }
         const type = response.headers.get('content-type')?.split(';')[0];

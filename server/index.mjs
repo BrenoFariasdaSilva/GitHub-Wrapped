@@ -10,7 +10,7 @@ import { cardSvg, STYLES, THEMES, SIZES } from '../shared/card.mjs';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 
-export function createApp({ provider = createProvider(), activity = createActivity({ directory: process.env.DATA_DIR || '' }), root = resolve('dist/git-wrapped/browser'), clock = () => new Date() } = {}) {
+export function createApp({ provider = createProvider(), activity = createActivity({ directory: process.env.DATA_DIR || '' }), root = resolve('dist/git-wrapped/browser'), clock = () => new Date(), fetchAvatar = avatarData } = {}) {
     const limits = new Map();
     const json = (res, status, data) => {
         res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -60,6 +60,11 @@ export function createApp({ provider = createProvider(), activity = createActivi
             if (pathname === '/api/health' && req.method === 'GET') return json(res, 200, { ok: true });
             if (pathname.startsWith('/api/')) rate(req);
             if (pathname === '/api/config' && req.method === 'GET') return json(res, 200, { year: clock().getUTCFullYear(), sponsor: sponsor(), activityAvailable: true, dataAvailable: Boolean(process.env.GITHUB_TOKEN) });
+            if (pathname === '/api/avatar' && req.method === 'GET') {
+                const login = url.searchParams.get('username');
+                if (!validLogin(login) || [...url.searchParams.keys()].some(key => key !== 'username') || url.searchParams.getAll('username').length !== 1) throw new HttpError(400, 'Invalid username.');
+                return json(res, 200, { avatar: await fetchAvatar({ avatarUrl: `https://github.com/${login}.png?size=120` }) });
+            }
             if (pathname === '/api/stats' && req.method === 'GET') {
                 const { login, year } = params(url);
                 return json(res, 200, await provider(login, year));
@@ -87,8 +92,8 @@ export function createApp({ provider = createProvider(), activity = createActivi
                 const size = url.searchParams.get('size') ?? 'embed';
                 if (!STYLES.includes(style) || !THEMES.some(item => item.id === theme) || !SIZES.some(item => item.id === size)) throw new HttpError(400, 'Invalid card options.');
                 const stats = await provider(login, year);
-                const svg = cardSvg(stats, style, theme, size, await avatarData(stats.profile));
-                res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=900', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" });
+                const svg = cardSvg(stats, style, theme, size, await fetchAvatar(stats.profile));
+                res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=900', 'Content-Security-Policy': "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox" });
                 return res.end(svg);
             }
             if (pathname.startsWith('/api/')) throw new HttpError(404, 'API route not found.');
