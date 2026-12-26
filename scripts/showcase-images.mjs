@@ -1,22 +1,53 @@
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
+import { avatarData } from '../shared/avatar.mjs';
+import { cardSvg } from '../shared/card.mjs';
+
+// Re-encode once so no upstream metadata or remote references enter the snapshot.
+async function snapshotAvatar(browser, source) {
+    if (!source) return '';
+    const page = await browser.newPage({ viewport: { width: 120, height: 120 }, deviceScaleFactor: 1 });
+    try {
+        await page.setContent('<body style="margin:0"><img width="120" height="120" style="object-fit:cover"></body>');
+        const decoded = await page.locator('img').evaluate(async (img, src) => {
+            img.src = src;
+            return img.decode().then(() => true, () => false);
+        }, source);
+        if (!decoded) return '';
+        return 'data:image/png;base64,' + (await page.screenshot()).toString('base64');
+    } finally {
+        await page.close();
+    }
+}
+
+export function matchesAvatar(request, site, login) {
+    return request.method() === 'GET' &&
+        request.url() === site + '/api/avatar?username=' + encodeURIComponent(login);
+}
 
 // Serve the production build inside an isolated browser context. Use the same
 // anonymous results for every view, even if the live calendar changes mid-run.
-export async function renderShowcase({ site, profile, story, compare, accounts, cards, save }) {
+export async function renderShowcase({ site, profile, story, compare, accounts, cards, save, fetchAvatar = avatarData }) {
     const browser = await chromium.launch();
     try {
         const page = await browser.newPage({
             viewport: { width: 1280, height: 1100 }, deviceScaleFactor: 2,
             reducedMotion: 'reduce', timezoneId: 'UTC', locale: 'en-US', serviceWorkers: 'block'
         });
-        const primary = accounts[0];
+        const snapshots = await Promise.all(accounts.map(async account => {
+            const avatarUrl = await snapshotAvatar(browser, await fetchAvatar(account.profile));
+            return { ...account, profile: { ...account.profile, avatarUrl } };
+        }));
+        const primary = snapshots[0];
+        const avatar = primary.profile.avatarUrl;
         const failures = [];
         page.on('pageerror', () => failures.push('Application error'));
         await page.route('**/*', route => {
             const url = new URL(route.request().url());
             const path = url.pathname;
-            if (accounts.some(a => a.profile.avatarUrl === url.href)) return route.continue();
+            if (matchesAvatar(route.request(), site, primary.profile.login)) {
+                return route.fulfill({ json: { avatar } });
+            }
             if (url.origin === site) {
                 if ([profile, story, compare].includes(url.href)) {
                     return route.fulfill({ path: 'dist/git-wrapped/browser/index.html' });
@@ -28,7 +59,7 @@ export async function renderShowcase({ site, profile, story, compare, accounts, 
                     return route.fulfill({ json: { year: primary.year, dataAvailable: true, activityAvailable: false, sponsor: null } });
                 }
                 if (path === '/api/stats') {
-                    const account = accounts.find(a => a.profile.login === url.searchParams.get('username')
+                    const account = snapshots.find(a => a.profile.login === url.searchParams.get('username')
                         && String(a.year) === url.searchParams.get('year'));
                     if (account) return route.fulfill({ json: account });
                 }
@@ -51,7 +82,16 @@ export async function renderShowcase({ site, profile, story, compare, accounts, 
             save('screenshots/' + name + '.png', await page.screenshot({ clip, fullPage: true, animations: 'disabled' }));
         }
 
+        const avatarResponse = page.waitForResponse(response =>
+            matchesAvatar(response.request(), site, primary.profile.login));
         await page.goto(profile);
+        assert.ok((await avatarResponse).ok());
+        if (avatar) {
+            await page.waitForFunction(expected => {
+                const previews = document.querySelectorAll('.card-preview img, .embed-panel img');
+                return previews.length === 5 && [...previews].every(img => decodeURIComponent(img.src).includes(expected));
+            }, avatar);
+        }
         await page.locator('.profile-hero').waitFor();
         await capture('dashboard', '.header', '.card-studio');
         await capture('studio', '.card-studio', '.embed-panel');
@@ -77,7 +117,9 @@ export async function renderShowcase({ site, profile, story, compare, accounts, 
 
         // Rasterize the actual standalone SVGs at their declared export sizes.
         const canvas = await browser.newPage({ deviceScaleFactor: 1 });
-        for (const { style, svg, size } of cards) {
+        for (const { style, theme, size } of cards) {
+            const svg = cardSvg(primary, style, theme, size.id, avatar) + '\n';
+            save(style + '.svg', svg);
             await canvas.setViewportSize({ width: size.width, height: size.height });
             await canvas.setContent('<body style="margin:0"><img src="data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64') + '"></body>');
             await canvas.locator('img').evaluate(img => img.decode());

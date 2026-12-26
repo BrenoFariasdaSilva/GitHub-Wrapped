@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { renderShowcase } from './showcase-images.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { publicStats } from '../server/public.mjs';
-import { cardSvg, STYLES, SIZES, THEMES } from '../shared/card.mjs';
+import { STYLES, SIZES, THEMES } from '../shared/card.mjs';
 import { fmt } from '../shared/stats.mjs';
 
 const owner = 'BrenoFariasdaSilva';
@@ -150,9 +150,7 @@ const descriptions = {
 };
 for (const [i, style] of STYLES.entries()) {
     const size = SIZES[i], theme = THEMES.find(item => item.id === palettes[style]);
-    const svg = cardSvg(s, style, theme.id, size.id) + '\n';
-    cards.push({ style, size, svg });
-    save(style + '.svg', svg);
+    cards.push({ style, size, theme: theme.id });
     const title = style === 'og' ? 'OG' : style[0].toUpperCase() + style.slice(1);
     const label = `${title} · ${theme.name} · ${size.width} × ${size.height}`;
     const live = `${site}/api/card?username=${login}&year=${year}&style=${style}&theme=${theme.id}&size=${size.id}`;

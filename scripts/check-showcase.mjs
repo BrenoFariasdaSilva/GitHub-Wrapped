@@ -28,7 +28,24 @@ function checkFile(name, bytes, manifest) {
         requireValid(pos === bytes.length && /^IHDR(IDAT)+IEND$/.test(chunks.join('')));
         return;
     }
-    const text = new TextDecoder('utf8', { fatal: true }).decode(bytes);
+    let text = new TextDecoder('utf8', { fatal: true }).decode(bytes);
+    // Accept one exact card fragment. All remaining markup passes the original checks.
+    if (['bento.svg', 'poster.svg', 'headline.svg', 'og.svg'].includes(name)) {
+        const prefix = '<defs><clipPath id="avatar-clip"><circle cx="52" cy="52" r="20"/></clipPath></defs>' +
+            '<image x="32" y="32" width="40" height="40" preserveAspectRatio="xMidYMid slice" ' +
+            'clip-path="url(#avatar-clip)" href="data:image/png;base64,';
+        const start = text.indexOf(prefix);
+        if (start >= 0) {
+            const end = text.indexOf('"/>', start + prefix.length);
+            requireValid(end > start);
+            const encoded = text.slice(start + prefix.length, end);
+            const png = Buffer.from(encoded, 'base64');
+            requireValid(png.length >= 45 && png.length <= 65536 && png.toString('base64') === encoded);
+            requireValid(png.readUInt32BE(16) === 120 && png.readUInt32BE(20) === 120);
+            checkFile('avatar.png', png, manifest);
+            text = text.slice(0, start) + text.slice(end + 3);
+        }
+    }
     requireValid(!sensitive.test(text) && !/\0|\bon\w+\s*=|javascript:|data:|<!|<\?/i.test(text));
     if (name.endsWith('.csv')) {
         const [header, ...rows] = text.trimEnd().split(/\r?\n/);
