@@ -34,9 +34,20 @@ function api(endpoint, method = 'GET', data) {
 export function verifySource(source, artifacts, { head, base, branch }) {
     const [, id, attempt] = branch.split('-').slice(-3);
     requireSafe(String(source.id) === id && source.path === '.github/workflows/showcase.yml' &&
-        ['schedule', 'workflow_dispatch'].includes(source.event) && source.conclusion === 'success' &&
+        ['schedule', 'workflow_dispatch'].includes(source.event) && source.status === 'in_progress' && source.conclusion === null &&
         source.head_branch === 'main' && source.head_sha === base && String(source.run_attempt) === attempt);
     requireSafe(artifacts.some(item => !item.expired && item.name === 'approved-tree-' + attempt + '-' + head));
+}
+
+// The called workflow shares the active refresh run. Its publish job has
+// already succeeded. Validate is a separate, read-only run on the approved SHA.
+export function validationPassed(run, { id, branch, head }) {
+    requireSafe(String(run.id) === id && run.path === '.github/workflows/ci.yml' &&
+        run.event === 'workflow_dispatch' && run.head_branch === branch && run.head_sha === head &&
+        same(run.head_repository.full_name, repository));
+    if (run.status !== 'completed') return false;
+    if (run.conclusion !== 'success') throw new Error('Snapshot validation did not pass.');
+    return true;
 }
 
 export function assignAndRequestReview(number, request = api) {
@@ -71,15 +82,22 @@ async function run() {
     }
 
     requireSafe(process.argv[2] === 'merge');
-    const sourcePath = 'actions/runs/' + branch.split('-').at(-2);
+    const { GITHUB_RUN_ID: sourceId, GITHUB_RUN_ATTEMPT: attempt, VALIDATION_RUN: id } = process.env;
+    requireSafe(branch === 'docs/showcase-2026-' + sourceId + '-' + attempt && /^[1-9]\d*$/.test(id));
+    const sourcePath = 'actions/runs/' + sourceId;
     verifySource(api(sourcePath), api(sourcePath + '/artifacts?per_page=100').artifacts, { head, base, branch });
     const prs = list();
     requireSafe(prs.length === 1 && Number.isSafeInteger(prs[0].number));
     const number = prs[0].number;
     const path = 'pulls/' + number;
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 80; i++) {
+        if (!validationPassed(api('actions/runs/' + id), { id, branch, head })) {
+            await wait(15000);
+            continue;
+        }
         const checks = api('commits/' + head + '/check-runs?per_page=100');
         if (ready(api(path), checks, { head, base, branch })) {
+            requireSafe(api('git/ref/heads/main').object.sha === base);
             const result = api(path + '/merge', 'PUT', {
                 sha: head, merge_method: 'merge', commit_title: title + ' (#' + number + ')'
             });
@@ -93,7 +111,8 @@ async function run() {
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-    run().catch(() => {
+    run().catch(error => {
+        if (!error.cmd) console.error(error.message);
         console.error('Showcase operation failed. Check permissions, existing PRs, provenance, assignment and validation.');
         process.exitCode = 1;
     });
