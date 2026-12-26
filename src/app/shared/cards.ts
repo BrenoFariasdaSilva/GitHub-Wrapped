@@ -43,12 +43,20 @@ export class CardsComponent {
     cards = computed(() => STYLES.map(style => ({ style, url: this.dataUrl(cardSvg(this.stats(), style, this.theme(), this.size(), this.generation().avatar())) })));
     embedPreview = computed(() => this.dataUrl(cardSvg(this.stats(), 'bento', this.theme(), 'embed', this.generation().avatar())));
     private async loadAvatar(login: string): Promise<string> {
+        let stage = 'fetch';
         try {
             const response = await fetch('/api/avatar?username=' + encodeURIComponent(login), { signal: AbortSignal.timeout(7000) });
-            if (!response.ok) return '';
+            if (!response.ok) {
+                console.warn('Avatar request failed:', response.status);
+                return '';
+            }
+            stage = 'json';
             const { avatar } = await response.json();
             return typeof avatar === 'string' && avatar.length <= 700000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar) ? avatar : '';
-        } catch { return ''; }
+        } catch {
+            console.warn('Avatar request failed:', stage);
+            return '';
+        }
     }
     private dataUrl(svg: string) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
     shareUrl() { return location.origin + profileUrl(this.stats().profile.login, this.stats().year); }

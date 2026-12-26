@@ -39,7 +39,7 @@ test('Pages-compatible fetch validates one redirect under the same deadline', as
 test('direct CDN supports each raster signature', async () => {
     for (const [type, bytes] of [
         ['png', Buffer.from(png, 'base64')],
-        ['jpeg', Buffer.from('ffd8ffe000104a46494600010100000100010000ffd9', 'hex')],
+        ['jpeg', Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAAIAAgDAREAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACP/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAVAQEBAAAAAAAAAAAAAAAAAAAHCf/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/ADoDFU3/2Q==', 'base64')],
         ['webp', Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA', 'base64')]
     ]) {
         assert.equal(await avatarData({ avatarUrl: cdn }, async () => image(bytes, 'image/' + type)),

@@ -90,3 +90,28 @@ test('late avatar and pending download cannot follow navigation to another profi
     expect(downloads).toEqual([name]);
     expect(await pixels(preview)).toEqual(expected);
 });
+
+test('malformed avatar response keeps the fallback and logs only the failure stage', async ({ page }) => {
+    const warnings: string[] = [];
+    page.on('console', message => {
+        if (message.type() === 'warning') warnings.push(message.text());
+    });
+    await page.route('**/api/avatar?*', route => route.fulfill({ body: 'private details' }));
+    await page.goto('/profiles/alice?year=2025');
+    await expect.poll(() => warnings).toContain('Avatar request failed: json');
+    expect(warnings.join(' ')).not.toContain('private details');
+    const preview = page.locator('.embed-preview');
+    expect(decodeURIComponent(await preview.getAttribute('src') ?? '')).not.toContain('<image');
+    const expected = await pixels(preview);
+    expect(expected.slice(2)).not.toEqual([255, 0, 0, 255]);
+    await checkDownload(page, page.getByRole('button', { name: /Download 1200/ }), preview,
+        'git-wrapped-alice-2025-bento-festival-embed.png', expected);
+});
+
+test('Pages can preload scripts from nested story URLs before parsing the base element', async ({ request }) => {
+    const html = await (await request.get('/story/2025/alice')).text();
+    // Pages promotes modulepreload links into HTTP Link headers, resolved against the request path.
+    const links = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)];
+    expect(links.length).toBeGreaterThan(0);
+    for (const [, href] of links) expect(href).toMatch(/^\/[^/]+\.js$/);
+});
