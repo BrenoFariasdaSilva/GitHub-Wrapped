@@ -64,19 +64,40 @@ test('only the assigned, unchanged PR with successful CI and Pages checks can me
     }
 });
 
-test('merge requires a matching unexpired commit marker from a successful trusted main refresh', async () => {
+test('merge requires a matching unexpired commit marker from the active trusted main refresh', async () => {
     const { verifySource } = await import('../scripts/showcase-pr.mjs');
     const source = { id: 12, path: '.github/workflows/showcase.yml', event: 'schedule',
-        head_branch: 'main', head_sha: 'base', run_attempt: 1, conclusion: 'success' };
+        head_branch: 'main', head_sha: 'base', run_attempt: 1, status: 'in_progress', conclusion: null };
     const artifact = { name: 'approved-tree-1-head', expired: false };
     const expected = { head: 'head', base: 'base', branch: 'docs/showcase-2026-12-1' };
     verifySource(source, [artifact], expected);
     for (const change of [{ event: 'pull_request' }, { path: 'untrusted' }, { head_branch: 'fork' },
-        { id: 13 }, { head_sha: 'stale' }, { run_attempt: 2 }, { conclusion: 'failure' }]) {
+        { id: 13 }, { head_sha: 'stale' }, { run_attempt: 2 }, { status: 'completed' }, { conclusion: 'failure' }]) {
         assert.throws(() => verifySource({ ...source, ...change }, [artifact], expected));
     }
     for (const artifacts of [[], [{ ...artifact, expired: true }], [{ name: 'approved-tree-1-other' }]]) {
         assert.throws(() => verifySource(source, artifacts, expected));
+    }
+});
+
+test('only the exact dispatched validation on the approved branch and commit unlocks merging', async () => {
+    const { validationPassed } = await import('../scripts/showcase-pr.mjs');
+    const expected = { id: '123', branch: 'docs/showcase-2026-12-1', head: 'candidate' };
+    const run = {
+        id: 123, path: '.github/workflows/ci.yml', event: 'workflow_dispatch',
+        head_repository: { full_name: 'BrenoFariasdaSilva/GitHub-Wrapped' },
+        head_branch: expected.branch, head_sha: expected.head, status: 'completed', conclusion: 'success'
+    };
+    assert.equal(validationPassed(run, expected), true);
+    for (const status of ['queued', 'in_progress']) {
+        assert.equal(validationPassed({ ...run, status, conclusion: null }, expected), false);
+    }
+    for (const change of [{ id: 124 }, { path: 'other.yml' }, { event: 'pull_request' },
+        { head_repository: { full_name: 'other/GitHub-Wrapped' } }, { head_branch: 'main' }, { head_sha: 'other' }]) {
+        assert.throws(() => validationPassed({ ...run, ...change }, expected), /publication blocked/);
+    }
+    for (const conclusion of ['failure', 'cancelled', 'action_required', 'skipped', 'timed_out', null]) {
+        assert.throws(() => validationPassed({ ...run, conclusion }, expected), /did not pass/);
     }
 });
 

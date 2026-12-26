@@ -50,6 +50,9 @@ jobs:
 
   publish:
     needs: generate
+    outputs:
+      head: ${{ steps.snapshot.outputs.head }}
+      branch: ${{ steps.snapshot.outputs.branch }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -80,9 +83,12 @@ jobs:
           git add -u -- "$SNAPSHOT"
           git diff --cached --check
           if git diff --cached --quiet; then exit 0; fi
+          # Only suppress the duplicate approval-gated pull_request event.
+          # The full Validate workflow is explicitly dispatched on this commit below.
           git -c user.name='github-actions[bot]' \
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit --only -m 'docs(showcase): refresh the public 2026 snapshot' -- "$SNAPSHOT"
+            commit --only -m 'docs(showcase): refresh the public 2026 snapshot' -m '[skip actions]' -- "$SNAPSHOT"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
           echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           git rev-parse HEAD > "$RUNNER_TEMP/commit.txt"
       # Bind the exact commit to this trusted run, independently of editable PR metadata.
@@ -115,3 +121,16 @@ jobs:
             fi
             exit 1
           fi
+
+  validate-and-merge:
+    needs: publish
+    if: needs.publish.outputs.head != ''
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: read
+      checks: read
+    uses: ./.github/workflows/showcase-merge.yml
+    with:
+      branch: ${{ needs.publish.outputs.branch }}
+      head: ${{ needs.publish.outputs.head }}

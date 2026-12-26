@@ -1,32 +1,60 @@
 name: Merge validated 2026 showcase
 
 on:
-  workflow_run:
-    workflows: [Validate]
-    types: [completed]
-    branches: ['docs/showcase-2026-*']
+  workflow_call:
+    inputs:
+      branch:
+        required: true
+        type: string
+      head:
+        required: true
+        type: string
 
 permissions: {}
 
 jobs:
-  merge:
+  dispatch:
     if: >-
       github.repository == 'BrenoFariasdaSilva/GitHub-Wrapped' &&
       github.ref == 'refs/heads/main' &&
-      github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 3
+    permissions:
+      actions: write
+      contents: read
+    outputs:
+      run: ${{ steps.validate.outputs.run }}
+    steps:
+      - name: Dispatch full validation on the generated commit
+        id: validate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ inputs.branch }}
+          HEAD_SHA: ${{ inputs.head }}
+        run: |
+          test "$BRANCH" = "docs/showcase-2026-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" --jq .object.sha)" = "$HEAD_SHA"
+          run=$(gh api --method POST -H "X-GitHub-Api-Version: 2026-03-10" \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/dispatches" -f ref="$BRANCH" --jq .workflow_run_id)
+          [[ "$run" =~ ^[1-9][0-9]*$ ]]
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "Validation: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run"
+
+  merge:
+    needs: dispatch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
     permissions:
       contents: write
       pull-requests: read
       checks: read
       actions: read
     steps:
-      # workflow_run uses the trusted default branch. Never checkout or run PR code here.
+      # Only execute trusted scripts from the caller’s main commit.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -35,8 +63,9 @@ jobs:
       - name: Verify provenance, assignment, CI and Pages before merging
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.event.workflow_run.head_branch }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          BRANCH: ${{ inputs.branch }}
+          HEAD_SHA: ${{ inputs.head }}
+          VALIDATION_RUN: ${{ needs.dispatch.outputs.run }}
         run: |
           node scripts/showcase-pr.mjs merge
           if git ls-remote --exit-code origin "refs/heads/$BRANCH" >/dev/null; then
