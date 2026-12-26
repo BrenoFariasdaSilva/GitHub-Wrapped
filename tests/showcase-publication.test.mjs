@@ -97,3 +97,32 @@ test('a snapshot requests owner review separately from assignment and verifies b
         assert.throws(() => assignAndRequestReview(42, () => result), /publication blocked/);
     }
 });
+
+test('showcase only serves the exact primary avatar request', async () => {
+    const { matchesAvatar } = await import('../scripts/showcase-images.mjs');
+    const site = 'https://github-wrapped-e83.pages.dev';
+    const url = site + '/api/avatar?username=alice';
+    const accepts = (href, method = 'GET') => matchesAvatar({ url: () => href, method: () => method }, site, 'alice');
+    assert.ok(accepts(url));
+    assert.ok(!accepts(url, 'POST'));
+    for (const other of [url + 'x', url + '&username=bob', url.replace(site, 'https://example.org'), url.replace('avatar', 'other')]) {
+        assert.ok(!accepts(other));
+    }
+});
+
+test('card publication rejects modified avatar markup and invalid raster content', async t => {
+    const { cardSvg } = await import('../shared/card.mjs');
+    const { demoStats } = await import('../shared/stats.mjs');
+    const dir = mkdtempSync(join(tmpdir(), 'card-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const files = ['README.md', 'compare.md', 'og.svg'];
+    for (const file of files.slice(0, 2)) writeFileSync(join(dir, file), '# BrenoFariasDaSilva');
+    const svg = cardSvg(demoStats(2026), 'og', 'festival', 'embed', 'data:image/png;base64,PHN2Zy8+');
+    assert.match(svg, /<image /);
+    for (const invalid of [svg, svg.replace('image/png', 'image/svg+xml'),
+        svg.replace('data:image/png;base64,PHN2Zy8+', 'https://example.org/bad.png'),
+        svg.replace('<image ', '<image onload="bad()" '), svg.replace('PHN2Zy8+', 'A'.repeat(90000))]) {
+        writeFileSync(join(dir, 'og.svg'), invalid);
+        assert.throws(() => checkShowcase(dir, files), /Publication blocked/);
+    }
+});
