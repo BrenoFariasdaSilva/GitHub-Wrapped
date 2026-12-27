@@ -1,6 +1,6 @@
 # Primary languages
 
-[2026 index](README.md) · [@BrenoFariasDaSilva](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-26 UTC at 13:50:33 · Calendar through 2026-12-26
+[2026 index](README.md) · [@BrenoFariasDaSilva](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-27 UTC at 03:12:46 · Calendar through 2026-12-27
 
 ![Language distribution](screenshots/languages.png)
 
@@ -8,8 +8,8 @@ Each public repository with a primary language gets one vote. Unclassified repos
 
 | Language | Repositories | Share |
 | --- | ---: | ---: |
-| Python | 39 | 48.8% |
-| TypeScript | 6 | 7.5% |
-| JavaScript | 4 | 5% |
-| Jupyter Notebook | 4 | 5% |
-| TeX | 4 | 5% |
+| Python | 40 | 48.8% |
+| TypeScript | 6 | 7.3% |
+| Java | 4 | 4.9% |
+| JavaScript | 4 | 4.9% |
+| Jupyter Notebook | 4 | 4.9% |
