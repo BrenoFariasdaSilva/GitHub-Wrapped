@@ -101,21 +101,18 @@ test('only the exact dispatched validation on the approved branch and commit unl
     }
 });
 
-test('a snapshot requests owner review separately from assignment and verifies both', async () => {
-    const { assignAndRequestReview } = await import('../scripts/showcase-pr.mjs');
+test('a snapshot assigns the owner without requesting a review', async () => {
+    const { assignOwner } = await import('../scripts/showcase-pr.mjs');
     const owner = 'BrenoFariasdaSilva';
     const calls = [];
     const users = [{ login: owner.toLowerCase() }];
-    assignAndRequestReview(42, (...args) => {
+    assignOwner(42, (...args) => {
         calls.push(args);
-        return calls.length === 1 ? { assignees: users } : { requested_reviewers: users };
+        return { assignees: users };
     });
-    assert.deepEqual(calls, [
-        ['issues/42/assignees', 'POST', { assignees: [owner] }],
-        ['pulls/42/requested_reviewers', 'POST', { reviewers: [owner] }]
-    ]);
-    for (const result of [{ assignees: [] }, { assignees: users, requested_reviewers: [] }]) {
-        assert.throws(() => assignAndRequestReview(42, () => result), /publication blocked/);
+    assert.deepEqual(calls, [['issues/42/assignees', 'POST', { assignees: [owner] }]]);
+    for (const assignees of [[], [{ login: 'other' }]]) {
+        assert.throws(() => assignOwner(42, () => ({ assignees })), /publication blocked/);
     }
 });
 
