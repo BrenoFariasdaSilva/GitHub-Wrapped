@@ -50,12 +50,9 @@ export function validationPassed(run, { id, branch, head }) {
     return true;
 }
 
-export function assignAndRequestReview(number, request = api) {
+export function assignOwner(number, request = api) {
     const issue = request('issues/' + number + '/assignees', 'POST', { assignees: [owner] });
     requireSafe(issue.assignees.some(user => same(user.login, owner)));
-    const pr = request('pulls/' + number + '/requested_reviewers', 'POST', { reviewers: [owner] });
-    requireSafe(pr.requested_reviewers.some(user => same(user.login, owner)));
-    // A submitted review clears the pending request. Only verify it at creation.
 }
 
 async function run() {
@@ -76,8 +73,8 @@ async function run() {
         const pr = api('pulls', 'POST', { title, head: branch, base: 'main',
             body: 'Rebuilt the complete 2026 showcase from both public profiles. Snapshot validation and tests passed.' });
         requireSafe(Number.isSafeInteger(pr.number) && pr.head.sha === head && pr.base.sha === base);
-        assignAndRequestReview(pr.number);
-        console.log('Assigned and requested owner review on showcase PR #' + pr.number);
+        assignOwner(pr.number);
+        console.log('Assigned owner to showcase PR #' + pr.number);
         return;
     }
 
