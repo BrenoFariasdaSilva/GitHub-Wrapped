@@ -1,6 +1,6 @@
 # Compare two profiles
 
-[2026 index](README.md) · [@BrenoFariasDaSilva](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-28 UTC at 03:13:35 · Calendar through 2026-12-28
+[2026 index](README.md) · [@BrenoFariasDaSilva](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-29 UTC at 03:15:57 · Calendar through 2026-12-29
 
 [Open the live comparison](https://github-wrapped-e83.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026) · [Breno’s profile](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · [Manoel’s profile](https://github-wrapped-e83.pages.dev/profiles/ManoelCampos?year=2026)
 
@@ -8,9 +8,9 @@
 
 | Metric | BrenoFariasDaSilva | ManoelCampos |
 | --- | ---: | ---: |
-| Calendar contributions | 12,456 | 2,754 |
+| Calendar contributions | 12,696 | 2,793 |
 | Longest streak in days | 72 | 14 |
-| Active days | 340 | 84 |
+| Active days | 341 | 85 |
 | Current repository stars | 300 | 906 |
 | Most common primary language | Python | Java |
 
