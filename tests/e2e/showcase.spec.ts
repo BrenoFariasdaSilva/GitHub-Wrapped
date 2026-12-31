@@ -12,7 +12,7 @@ for (const source of [red, '']) {
     test('isolated showcase renders ' + (source ? 'avatars' : 'initials'), async ({ page }, info) => {
         test.skip(info.project.name !== 'desktop', 'The renderer uses its own fixed viewports.');
         test.setTimeout(90000);
-        const site = 'https://github-wrapped-e83.pages.dev';
+        const site = 'https://githubwrapped.pages.dev';
         const accounts = ['BrenoFariasDaSilva', 'ManoelCampos'].map((login, i) => {
             const stats = demoStats(2026, i, new Date('2026-12-26T12:00:00Z'));
             return { ...stats, demo: false, profile: { ...stats.profile, login } };

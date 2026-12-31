@@ -1,10 +1,10 @@
 # Bento card
 
-[2026 index](README.md) · [@BrenoFariasDaSilva](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-31 UTC at 03:11:46 · Calendar through 2026-12-31
+[2026 index](README.md) · [@BrenoFariasDaSilva](https://githubwrapped.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-31 UTC at 03:11:46 · Calendar through 2026-12-31
 
 A vertical story card with the contribution total, streak and primary languages. **Festival on ink** · 1080 × 1920 px.
 
-[SVG](bento.svg) · [PNG](bento.png) · [All layouts](images.md) · [Live SVG](https://github-wrapped-e83.pages.dev/api/card?username=BrenoFariasDaSilva&year=2026&style=bento&theme=festival&size=story)
+[SVG](bento.svg) · [PNG](bento.png) · [All layouts](images.md) · [Live SVG](https://githubwrapped.pages.dev/api/card?username=BrenoFariasDaSilva&year=2026&style=bento&theme=festival&size=story)
 
 ![BrenoFariasDaSilva 2026 Bento card](bento.svg)
 
@@ -21,5 +21,5 @@ The URL follows the snapshot on main. Replace main with a commit SHA to keep thi
 The live version can change as new data becomes available.
 
 ```markdown
-![BrenoFariasDaSilva 2026 Bento](https://github-wrapped-e83.pages.dev/api/card?username=BrenoFariasDaSilva&year=2026&style=bento&theme=festival&size=story)
+![BrenoFariasDaSilva 2026 Bento](https://githubwrapped.pages.dev/api/card?username=BrenoFariasDaSilva&year=2026&style=bento&theme=festival&size=story)
 ```

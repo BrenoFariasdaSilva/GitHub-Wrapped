@@ -1,10 +1,10 @@
 # OG card
 
-[2026 index](README.md) · [@BrenoFariasDaSilva](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-31 UTC at 03:11:46 · Calendar through 2026-12-31
+[2026 index](README.md) · [@BrenoFariasDaSilva](https://githubwrapped.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-31 UTC at 03:11:46 · Calendar through 2026-12-31
 
 A compact link preview with a calendar and active days. The artwork labels this layout Classic. **Graphite** · 1200 × 630 px.
 
-[SVG](og.svg) · [PNG](og.png) · [All layouts](images.md) · [Live SVG](https://github-wrapped-e83.pages.dev/api/card?username=BrenoFariasDaSilva&year=2026&style=og&theme=graphite&size=embed)
+[SVG](og.svg) · [PNG](og.png) · [All layouts](images.md) · [Live SVG](https://githubwrapped.pages.dev/api/card?username=BrenoFariasDaSilva&year=2026&style=og&theme=graphite&size=embed)
 
 ![BrenoFariasDaSilva 2026 OG card](og.svg)
 
@@ -21,5 +21,5 @@ The URL follows the snapshot on main. Replace main with a commit SHA to keep thi
 The live version can change as new data becomes available.
 
 ```markdown
-![BrenoFariasDaSilva 2026 OG](https://github-wrapped-e83.pages.dev/api/card?username=BrenoFariasDaSilva&year=2026&style=og&theme=graphite&size=embed)
+![BrenoFariasDaSilva 2026 OG](https://githubwrapped.pages.dev/api/card?username=BrenoFariasDaSilva&year=2026&style=og&theme=graphite&size=embed)
 ```

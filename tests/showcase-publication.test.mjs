@@ -118,7 +118,7 @@ test('a snapshot assigns the owner without requesting a review', async () => {
 
 test('showcase only serves the exact primary avatar request', async () => {
     const { matchesAvatar } = await import('../scripts/showcase-images.mjs');
-    const site = 'https://github-wrapped-e83.pages.dev';
+    const site = 'https://githubwrapped.pages.dev';
     const url = site + '/api/avatar?username=alice';
     const accepts = (href, method = 'GET') => matchesAvatar({ url: () => href, method: () => method }, site, 'alice');
     assert.ok(accepts(url));

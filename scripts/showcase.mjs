@@ -25,7 +25,7 @@ for (const [i, account] of accounts.entries()) {
     }
 }
 const dir = `examples/${year}/${owner}`;
-const site = 'https://github-wrapped-e83.pages.dev';
+const site = 'https://githubwrapped.pages.dev';
 const project = `https://github.com/${owner}/GitHub-Wrapped`;
 const profile = `${site}/profiles/${login}?year=${year}`;
 const story = `${site}/story/${year}/${login}`;

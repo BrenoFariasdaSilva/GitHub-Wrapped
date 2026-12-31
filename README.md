@@ -8,7 +8,7 @@
   
 ---
 
-An interactive GitHub Year in Review built with Angular. [Try it live](https://github-wrapped-e83.pages.dev/), [explore the 2026 showcase](#2026-showcase), [compare profiles](https://github-wrapped-e83.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026) or [deploy on Cloudflare Pages](#cloudflare-pages).
+An interactive GitHub Year in Review built with Angular. [Try it live](https://githubwrapped.pages.dev/), [explore the 2026 showcase](#2026-showcase), [compare profiles](https://githubwrapped.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026) or [deploy on Cloudflare Pages](#cloudflare-pages).
   
 ---
 
@@ -93,11 +93,11 @@ An independent Angular recreation of the publicly visible features of [git-wrapp
 
 ## Try GitHub Wrapped
 
-[Open the app](https://github-wrapped-e83.pages.dev/), enter a public GitHub username and choose **Unwrap**. No sign-in is required. **Edition year** defaults to the current UTC year and goes back to 2008. A link like [/2024](https://github-wrapped-e83.pages.dev/2024) keeps that year across stories, dashboards and comparisons. **Watch a demo** uses synthetic data.
+[Open the app](https://githubwrapped.pages.dev/), enter a public GitHub username and choose **Unwrap**. No sign-in is required. **Edition year** defaults to the current UTC year and goes back to 2008. A link like [/2024](https://githubwrapped.pages.dev/2024) keeps that year across stories, dashboards and comparisons. **Watch a demo** uses synthetic data.
 
 ### 2026 Showcase
 
-[Explore BrenoFariasDaSilva’s dashboards, story, badges and downloadable cards](examples/2026/BrenoFariasdaSilva/README.md). See the [daily refresh](examples/2026/BrenoFariasdaSilva/README.md#refresh) or compare the [dated snapshot with ManoelCampos](examples/2026/BrenoFariasdaSilva/compare.md) with the [live results](https://github-wrapped-e83.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026).
+[Explore BrenoFariasDaSilva’s dashboards, story, badges and downloadable cards](examples/2026/BrenoFariasdaSilva/README.md). See the [daily refresh](examples/2026/BrenoFariasdaSilva/README.md#refresh) or compare the [dated snapshot with ManoelCampos](examples/2026/BrenoFariasdaSilva/compare.md) with the [live results](https://githubwrapped.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026).
 
 ## Requirements
 
@@ -182,7 +182,7 @@ For public deployment, serve behind HTTPS and a reverse proxy, restrict the toke
 
 Connect the repository root to Pages with production branch `main`, Node 22.12+ or 24, build command `npm run build` and output `dist/git-wrapped/browser`. Pages compiles `functions/` separately. Keep SPA fallback enabled. The build copies `public/_routes.json` to route only API requests to Functions. On each preview URL, check `/api/config`, a public profile and an SVG card.
 
-**Keep production and preview builds and runtime [bindings](https://developers.cloudflare.com/pages/functions/bindings/) credential-free.** Pages reads public GitHub pages anonymously. The installation dashboard, feed and writes are disabled. Usernames can appear in infrastructure logs and avatars load from GitHub. See the [privacy policy](https://github-wrapped-e83.pages.dev/privacy).
+**Keep production and preview builds and runtime [bindings](https://developers.cloudflare.com/pages/functions/bindings/) credential-free.** Pages reads public GitHub pages anonymously. The installation dashboard, feed and writes are disabled. Usernames can appear in infrastructure logs and avatars load from GitHub. See the [privacy policy](https://githubwrapped.pages.dev/privacy).
 
 | Limit | Pages behavior |
 | --- | --- |
