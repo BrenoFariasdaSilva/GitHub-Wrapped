@@ -21,7 +21,8 @@ export function ready(pr, checks, { head, base, branch }) {
     requireSafe(runs.every(run => run.head_sha === head && (run.status !== 'completed' || run.conclusion === 'success')));
     return pr.mergeable === true && pr.mergeable_state === 'clean' &&
         runs.some(run => run.app.slug === 'github-actions' && run.name === 'build-test') &&
-        runs.some(run => run.app.slug === 'cloudflare-workers-and-pages' && run.name === 'Cloudflare Pages') &&
+        runs.some(run => run.app.slug === 'cloudflare-workers-and-pages' &&
+            (run.name === 'Cloudflare Pages' || run.name === 'Cloudflare Pages: githubwrapped')) &&
         runs.every(run => run.status === 'completed');
 }
 

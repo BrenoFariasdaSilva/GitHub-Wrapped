@@ -65,9 +65,9 @@ function checkFile(name, bytes, manifest) {
         }
         for (const [, link] of text.matchAll(/(?:\]\(|(?:src|href)=")([^)"\n]*)/g)) {
             requireValid(manifest.includes(link) || link === '../../../README.md' ||
-                /^https:\/\/(github\.com|docs\.github\.com|github-wrapped-e83\.pages\.dev|raw\.githubusercontent\.com|img\.shields\.io)\/[^\s]+$/.test(link));
+                /^https:\/\/(github\.com|docs\.github\.com|githubwrapped\.pages\.dev|raw\.githubusercontent\.com|img\.shields\.io)\/[^\s]+$/.test(link));
         }
-        requireValid(!/<(?!\/?(?:a|img)[\s/>])|https?:\/\/(?!(?:github\.com|docs\.github\.com|github-wrapped-e83\.pages\.dev|raw\.githubusercontent\.com|img\.shields\.io)\/)/i.test(text));
+        requireValid(!/<(?!\/?(?:a|img)[\s/>])|https?:\/\/(?!(?:github\.com|docs\.github\.com|githubwrapped\.pages\.dev|raw\.githubusercontent\.com|img\.shields\.io)\/)/i.test(text));
     }
 }
 

@@ -26,7 +26,7 @@ test('the 2026 index covers every page and all local assets resolve', () => {
         }
     }
     for (const file of files.filter(f => /\.(svg|png|csv)$/.test(f))) assert.ok(referenced.has(file), file);
-    assert.ok(comparison.includes('https://github-wrapped-e83.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026'));
+    assert.ok(comparison.includes('https://githubwrapped.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026'));
 });
 
 test('public daily series reproduce both comparison columns and the calendar', () => {

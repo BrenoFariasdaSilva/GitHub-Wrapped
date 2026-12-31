@@ -50,6 +50,13 @@ test('only the assigned, unchanged PR with successful CI and Pages checks can me
     const canMerge = (changes = {}, runs = [ci, pages]) =>
         ready({ ...pr, ...changes }, { total_count: runs.length, check_runs: runs }, expected);
     assert.equal(canMerge(), true);
+    const canonical = { ...pages, name: 'Cloudflare Pages: githubwrapped' };
+    const legacy = { ...pages, name: 'Cloudflare Pages: github-wrapped' };
+    assert.equal(canMerge({}, [ci, legacy, canonical]), true);
+    assert.equal(canMerge({}, [ci, legacy]), false);
+    assert.equal(canMerge({}, [ci, legacy, { ...canonical, app: { slug: 'other' } }]), false);
+    assert.equal(canMerge({}, [ci, legacy, { ...canonical, status: 'in_progress', conclusion: null }]), false);
+    assert.throws(() => canMerge({}, [ci, legacy, { ...canonical, conclusion: 'failure' }]), /publication blocked/);
     assert.equal(canMerge({ requested_reviewers: pr.assignees }), true);
     assert.equal(canMerge({ requested_reviewers: [] }), true);
     for (const runs of [[], [ci], [pages], [ci, { ...pages, app: { slug: 'other' } }], [ci, { ...pages, status: 'in_progress' }],
@@ -118,7 +125,7 @@ test('a snapshot assigns the owner without requesting a review', async () => {
 
 test('showcase only serves the exact primary avatar request', async () => {
     const { matchesAvatar } = await import('../scripts/showcase-images.mjs');
-    const site = 'https://github-wrapped-e83.pages.dev';
+    const site = 'https://githubwrapped.pages.dev';
     const url = site + '/api/avatar?username=alice';
     const accepts = (href, method = 'GET') => matchesAvatar({ url: () => href, method: () => method }, site, 'alice');
     assert.ok(accepts(url));

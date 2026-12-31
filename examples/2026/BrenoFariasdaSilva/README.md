@@ -2,7 +2,7 @@
 
 Public GitHub data as of **2026-12-31 UTC** at 03:11:46. Calendar through 2026-12-31. Interactive pages and project badges change over time.
 
-[Dashboard](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · [Watch the story](https://github-wrapped-e83.pages.dev/story/2026/BrenoFariasDaSilva) · [Compare with ManoelCampos](https://github-wrapped-e83.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026)
+[Dashboard](https://githubwrapped.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · [Watch the story](https://githubwrapped.pages.dev/story/2026/BrenoFariasDaSilva) · [Compare with ManoelCampos](https://githubwrapped.pages.dev/compare?a=BrenoFariasDaSilva&b=ManoelCampos&year=2026)
 
 ![2026 overview](og.svg)
 
