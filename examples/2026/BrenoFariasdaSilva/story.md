@@ -1,10 +1,10 @@
 # Story
 
-[2026 index](README.md) · [@BrenoFariasDaSilva](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-30 UTC at 03:12:29 · Calendar through 2026-12-30
+[2026 index](README.md) · [@BrenoFariasDaSilva](https://github-wrapped-e83.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-31 UTC at 03:11:46 · Calendar through 2026-12-31
 
 [Play the interactive story](https://github-wrapped-e83.pages.dev/story/2026/BrenoFariasDaSilva)
 
-November was the busiest month with **2,481** contributions. Across the year, Saturdays accounted for **2,626**. The longest daily run began on 2026-01-29 and lasted 72 days.
+December was the busiest month with **3,108** contributions. Across the year, Saturdays accounted for **2,626**. The longest daily run began on 2026-01-29 and lasted 72 days.
 
 ![Opening chapter](screenshots/intro.png)
 
