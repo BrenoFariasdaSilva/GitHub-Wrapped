@@ -1,6 +1,6 @@
 # README and web embeds
 
-[2026 index](README.md) · [@BrenoFariasDaSilva](https://githubwrapped.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2026-12-31 UTC at 22:09:41 · Calendar through 2026-12-31
+[2026 index](README.md) · [@BrenoFariasDaSilva](https://githubwrapped.pages.dev/profiles/BrenoFariasDaSilva?year=2026) · Public snapshot as of 2027-01-01 UTC at 03:13:18 · Calendar through 2026-12-31
 
 ![Bento preview and embed controls](screenshots/embed.png)
 
